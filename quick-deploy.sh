@@ -71,9 +71,9 @@ log "Setting up application directory..."
 sudo mkdir -p /var/www/chatexchange.net
 sudo chown -R $USER:www-data /var/www/chatexchange.net
 
-# Copy application files (assuming they're in current directory)
+# Copy application files (excluding .git and other unnecessary files)
 log "Copying application files..."
-cp -r . /var/www/chatexchange.net/
+rsync -av --exclude-from='.rsyncignore' . /var/www/chatexchange.net/
 cd /var/www/chatexchange.net
 
 # Install dependencies

@@ -50,8 +50,8 @@
 
 ### Option 1: Automated Quick Deploy
 ```bash
-# Upload files to server
-scp -r . user@your-server:/var/www/chatexchange.net/
+# Upload files to server (excluding .git and other unnecessary files)
+rsync -av --exclude-from='.rsyncignore' . user@your-server:/var/www/chatexchange.net/
 
 # SSH into server and run quick deploy
 ssh user@your-server
@@ -61,8 +61,8 @@ cd /var/www/chatexchange.net
 
 ### Option 2: Manual Step-by-Step
 ```bash
-# 1. Upload files
-scp -r . user@your-server:/var/www/chatexchange.net/
+# 1. Upload files (excluding .git and other unnecessary files)
+rsync -av --exclude-from='.rsyncignore' . user@your-server:/var/www/chatexchange.net/
 
 # 2. SSH and deploy
 ssh user@your-server
@@ -71,6 +71,16 @@ cd /var/www/chatexchange.net
 
 # 3. Get SSL certificate
 sudo certbot --nginx -d chatexchange.net -d www.chatexchange.net
+```
+
+### Alternative: Using Git (Recommended)
+```bash
+# On your server, clone the repository
+git clone https://github.com/yourusername/chatexchange.git /var/www/chatexchange.net
+cd /var/www/chatexchange.net
+
+# Run deployment
+./quick-deploy.sh
 ```
 
 ## 🔍 Post-Deployment Verification

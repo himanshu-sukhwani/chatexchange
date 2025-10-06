@@ -66,9 +66,9 @@ if [ -d "$APP_DIR" ] && [ "$(ls -A $APP_DIR)" ]; then
     success "Backup created: $BACKUP_DIR/$BACKUP_NAME"
 fi
 
-# Copy application files
+# Copy application files (excluding .git and other unnecessary files)
 log "Copying application files..."
-cp -r . "$APP_DIR/"
+rsync -av --exclude-from='.rsyncignore' . "$APP_DIR/"
 cd "$APP_DIR"
 
 # Install dependencies

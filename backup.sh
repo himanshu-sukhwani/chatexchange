@@ -37,13 +37,15 @@ else
     log "No database file found, skipping database backup"
 fi
 
-# Create application backup (excluding node_modules and logs)
+# Create application backup (excluding unnecessary files)
 log "Creating application backup..."
 tar -czf "$BACKUP_DIR/$BACKUP_NAME.tar.gz" \
     --exclude='node_modules' \
     --exclude='logs' \
     --exclude='.git' \
     --exclude='*.log' \
+    --exclude='.env' \
+    --exclude='data/chatexchange.db' \
     -C "$(dirname $APP_DIR)" \
     "$(basename $APP_DIR)"
 
