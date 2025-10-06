@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Check Your Email - ChatExchange</title>
+  <meta name="description" content="Please check your email to verify your ChatExchange account." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .auth-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gradient-primary);
+      padding: var(--space-lg);
+    }
+    
+    .auth-card {
+      background: white;
+      border-radius: 6px;
+      box-shadow: var(--shadow-xl);
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+      margin: 2em 0;
+    }
+    
+    .auth-header {
+      margin-bottom: var(--space-2xl);
+    }
+    
+    .auth-logo {
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+    
+    .auth-logo img {
+      height: 48px;
+      width: auto;
+    }
+    
+    .auth-title {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      text-align: left;;
+      color: var(--gray-900);
+      margin-bottom: 0.8rem;
+    }
+    
+    .auth-subtitle {
+      color: var(--gray-600);
+      text-align: left;
+      line-height: 1.4;
+      font-size: var(--text-base);
+      margin-bottom: var(--space-xl);
+    }
+    
+    .email-icon {
+      font-size: 64px;
+      margin-bottom: var(--space-lg);
+      color: var(--primary-500);
+    }
+    
+    .email-address {
+      background: var(--gray-100);
+      padding: var(--space-md);
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: var(--text-sm);
+      color: var(--gray-700);
+      margin: var(--space-lg) 0;
+      word-break: break-all;
+    }
+    
+    .instructions {
+      text-align: left;
+      background: var(--blue-50);
+      padding: var(--space-lg);
+      border-radius: 8px;
+      border-left: 4px solid var(--blue-500);
+      margin: var(--space-lg) 0;
+    }
+    
+    .instructions h3 {
+      color: var(--blue-900);
+      font-size: var(--text-lg);
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
+    }
+    
+    .instructions ol {
+      color: var(--blue-800);
+      padding-left: var(--space-lg);
+    }
+    
+    .instructions li {
+      margin-bottom: var(--space-sm);
+    }
+    
+    .btn-primary {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: var(--text-base);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+      margin: var(--space-md) var(--space-sm);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .btn-secondary {
+      background: white;
+      color: var(--gray-700);
+      border: 2px solid var(--gray-200);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: 8px;
+      font-size: var(--text-base);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-block;
+      margin: var(--space-md) var(--space-sm);
+    }
+    
+    .btn-secondary:hover {
+      border-color: var(--gray-300);
+      transform: translateY(-1px);
+    }
+    
+    .resend-section {
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--gray-200);
+    }
+    
+    .resend-text {
+      color: var(--gray-600);
+      font-size: var(--text-sm);
+      margin-bottom: var(--space-md);
+    }
+    
+    .btn-resend {
+      background: transparent;
+      color: var(--primary-600);
+      border: none;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    
+    .btn-resend:hover {
+      color: var(--primary-700);
+    }
+    
+    .btn-resend:disabled {
+      color: var(--gray-400);
+      cursor: not-allowed;
+      text-decoration: none;
+    }
+    
+    .timer {
+      color: var(--gray-500);
+      font-size: var(--text-xs);
+      margin-top: var(--space-sm);
+    }
+    
+    @media (max-width: 640px) {
+      .auth-container {
+        padding: var(--space-md);
+      }
+      
+      .auth-card {
+        padding: 1rem 1rem;
+      }
+      
+      .btn-primary, .btn-secondary {
+        display: block;
+        margin: var(--space-sm) 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+        </div>
+        <h1 class="auth-title">Check Your Email</h1>
+        <p class="auth-subtitle">We've sent a verification link to your email address</p>
+      </div>
+      
+      <div class="email-icon">📧</div>
+      
+      <div class="email-address" id="emailAddress">
+        <!-- Email will be populated by JavaScript -->
+      </div>
+      
+      <div class="instructions">
+        <h3>Next Steps:</h3>
+        <ol>
+          <li>Check your email inbox (and spam folder)</li>
+          <li>Click the verification link in the email</li>
+          <li>You'll be redirected back to ChatExchange</li>
+          <li>Start managing your CX entries!</li>
+        </ol>
+      </div>
+      
+      <div class="resend-section">
+        <div class="resend-text">
+          Didn't receive the email?
+        </div>
+        <button class="btn-resend" id="resendBtn" onclick="resendVerification()">
+          Resend verification email
+        </button>
+        <div class="timer" id="resendTimer" style="display: none;">
+          You can resend in <span id="countdown">60</span> seconds
+        </div>
+      </div>
+      
+      <div style="margin-top: var(--space-xl);">
+        <a href="/login" class="btn-secondary">Back to Sign In</a>
+        <a href="/register" class="btn-secondary">Create New Account</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Get email from URL parameter
+    const urlParams = new URLSearchParams(window.location.search);
+    const email = urlParams.get('email');
+    
+    if (email) {
+      document.getElementById('emailAddress').textContent = email;
+    } else {
+      // Redirect to register if no email provided
+      window.location.href = '/register';
+    }
+
+    let resendCooldown = 60; // 60 seconds cooldown
+    let resendTimer = null;
+
+    function resendVerification() {
+      const resendBtn = document.getElementById('resendBtn');
+      const resendTimerEl = document.getElementById('resendTimer');
+      const countdownEl = document.getElementById('countdown');
+      
+      // Disable button and show timer
+      resendBtn.disabled = true;
+      resendBtn.textContent = 'Sending...';
+      resendTimerEl.style.display = 'block';
+      
+      // Start countdown
+      resendCooldown = 60;
+      countdownEl.textContent = resendCooldown;
+      
+      resendTimer = setInterval(() => {
+        resendCooldown--;
+        countdownEl.textContent = resendCooldown;
+        
+        if (resendCooldown <= 0) {
+          clearInterval(resendTimer);
+          resendBtn.disabled = false;
+          resendBtn.textContent = 'Resend verification email';
+          resendTimerEl.style.display = 'none';
+        }
+      }, 1000);
+
+      // Send resend request
+      fetch('/api/auth/resend-verification', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ email: email })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Show success message
+          const successMsg = document.createElement('div');
+          successMsg.style.cssText = `
+            background: #D1FAE5;
+            color: #065F46;
+            padding: var(--space-md);
+            border-radius: 8px;
+            margin: var(--space-md) 0;
+            font-size: var(--text-sm);
+          `;
+          successMsg.textContent = 'Verification email sent successfully!';
+          
+          resendBtn.parentNode.insertBefore(successMsg, resendBtn);
+          
+          // Remove success message after 5 seconds
+          setTimeout(() => {
+            successMsg.remove();
+          }, 5000);
+        } else {
+          alert('Failed to resend verification email. Please try again.');
+        }
+      })
+      .catch(error => {
+        console.error('Resend error:', error);
+        alert('Network error. Please try again.');
+      })
+      .finally(() => {
+        resendBtn.disabled = false;
+        resendBtn.textContent = 'Resend verification email';
+      });
+    }
+
+    // Check for verification status periodically
+    function checkVerificationStatus() {
+      if (!email) return;
+      
+      fetch(`/api/auth/check-verification?email=${encodeURIComponent(email)}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.verified) {
+            // Redirect to login with success message
+            window.location.href = '/login?verified=true';
+          }
+        })
+        .catch(error => {
+          console.error('Verification check error:', error);
+        });
+    }
+
+    // Check verification status every 10 seconds
+    setInterval(checkVerificationStatus, 10000);
+
+    // Clean up timer on page unload
+    window.addEventListener('beforeunload', () => {
+      if (resendTimer) {
+        clearInterval(resendTimer);
+      }
+    });
+  </script>
+</body>
+</html>

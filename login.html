@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign In - ChatExchange</title>
+  <meta name="description" content="Sign in to your ChatExchange account to manage your CX entries." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .auth-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gradient-primary);
+      padding: var(--space-lg);
+      min-height: 100vh;
+    }
+    
+    .auth-card {
+      background: white;
+      border-radius: 6px;
+      box-shadow: var(--shadow-xl);
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      margin: 2em 0;
+    }
+    
+    .auth-header {
+      text-align: center;
+      margin-bottom: var(--space-2xl);
+    }
+    
+    .auth-logo {
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+    
+    .auth-logo img {
+      height: 48px;
+      width: auto;
+    }
+    
+    .auth-title {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      text-align: left;;
+      color: var(--gray-900);
+      margin-bottom: 0.8rem;
+    }
+    
+    .auth-subtitle {
+      color: var(--gray-600);
+      text-align: left;
+      line-height: 1.4;
+      font-size: var(--text-base);
+    }
+    
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    
+    .form-label {
+      font-weight: 600;
+      color: var(--gray-700);
+      font-size: var(--text-sm);
+    }
+    
+    .form-input {
+      padding: 8px;
+      border: 2px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: var(--text-base);
+      transition: all 0.2s ease;
+      line-height: 1.4;
+      background: white;
+    }
+    
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-500);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-input.error {
+      border-color: var(--red-500);
+    }
+    
+    .form-error {
+      color: var(--red-600);
+      font-size: var(--text-sm);
+      margin-top: var(--space-xs);
+    }
+    
+    .form-help {
+      color: var(--gray-500);
+      font-size: var(--text-sm);
+      margin-top: var(--space-xs);
+    }
+    
+    .btn-login {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: var(--text-base);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    
+    .btn-login:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .btn-login:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .btn-login.loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+      border: 2px solid transparent;
+      border-top: 2px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .auth-footer {
+      text-align: center;
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--gray-200);
+    }
+    
+    .auth-footer a {
+      color: var(--primary-600);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+    
+    .forgot-password {
+      text-align: right;
+      margin-top: var(--space-sm);
+    }
+    
+    .forgot-password a {
+      color: var(--primary-600);
+      text-decoration: none;
+      font-size: var(--text-sm);
+    }
+    
+    .forgot-password a:hover {
+      text-decoration: underline;
+    }
+    
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    
+    .remember-me input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary-500);
+    }
+    
+    .remember-me label {
+      font-size: var(--text-sm);
+      color: var(--gray-700);
+      cursor: pointer;
+    }
+    
+    @media (max-width: 640px) {
+      .auth-container {
+        padding: var(--space-md);
+      }
+      
+      .auth-card {
+        padding: 1rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+        </div>
+        <h1 class="auth-title">Welcome Back</h1>
+        <p class="auth-subtitle">Sign in to your ChatExchange account</p>
+      </div>
+      
+      <form class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" id="email" name="email" class="form-input" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <input type="password" id="password" name="password" class="form-input" required />
+          <div class="forgot-password">
+            <a href="/forgot-password">Forgot your password?</a>
+          </div>
+        </div>
+        
+        <div class="remember-me">
+          <input type="checkbox" id="rememberMe" name="rememberMe" />
+          <label for="rememberMe">Remember me for 30 days</label>
+        </div>
+        
+        <button type="submit" class="btn-login" id="loginBtn">
+          Sign In
+        </button>
+      </form>
+      
+      <div class="auth-footer">
+        <p>Don't have an account? <a href="/register">Create one</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Form submission
+    const loginForm = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+
+    loginForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      // Get form data
+      const formData = new FormData(this);
+      const data = {
+        email: formData.get('email'),
+        password: formData.get('password'),
+        rememberMe: formData.get('rememberMe') === 'on'
+      };
+
+      // Show loading state
+      loginBtn.disabled = true;
+      loginBtn.classList.add('loading');
+      loginBtn.textContent = 'Signing In...';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          // Store token
+          localStorage.setItem('authToken', result.token);
+          
+          // Redirect to dashboard
+          window.location.href = '/account/dashboard';
+        } else {
+          showError(result.error || 'Login failed. Please try again.');
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        showError('Network error. Please check your connection and try again.');
+      } finally {
+        // Reset button state
+        loginBtn.disabled = false;
+        loginBtn.classList.remove('loading');
+        loginBtn.textContent = 'Sign In';
+      }
+    });
+
+    function showError(message) {
+      // Remove existing error messages
+      document.querySelectorAll('.form-error').forEach(el => el.remove());
+      
+      // Create new error message
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'form-error';
+      errorDiv.textContent = message;
+      
+      // Insert before submit button
+      loginBtn.parentNode.insertBefore(errorDiv, loginBtn);
+    }
+
+    // Real-time validation
+    const inputs = document.querySelectorAll('.form-input');
+    inputs.forEach(input => {
+      input.addEventListener('blur', function() {
+        if (this.checkValidity()) {
+          this.classList.remove('error');
+        } else {
+          this.classList.add('error');
+        }
+      });
+    });
+
+    // Check if user is already logged in
+    const token = localStorage.getItem('authToken');
+    if (token) {
+      // Verify token and redirect if valid
+      fetch('/api/auth/verify', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+      .then(response => {
+        if (response.ok) {
+          window.location.href = '/account/dashboard';
+        } else {
+          localStorage.removeItem('authToken');
+        }
+      })
+      .catch(() => {
+        localStorage.removeItem('authToken');
+      });
+    }
+  </script>
+</body>
+</html>

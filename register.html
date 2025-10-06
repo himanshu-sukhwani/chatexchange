@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Register - ChatExchange</title>
+  <meta name="description" content="Create your ChatExchange account to start managing CX entries for your domains." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .auth-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--gradient-primary);
+
+      padding: var(--space-lg);
+    }
+    
+    .auth-card {
+      background: white;
+      border-radius: 6px;
+      box-shadow: var(--shadow-xl);
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 480px;
+      position: relative;
+      margin: 2em 0;
+    }
+    
+    .auth-header {
+      text-align: center;
+      margin-bottom: var(--space-2xl);
+    }
+    
+    .auth-logo {
+      margin-bottom: 2rem;
+      text-align: left;
+    }
+    
+    .auth-logo img {
+      height: 48px;
+      width: auto;
+    }
+    
+    .auth-title {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      text-align: left;;
+      color: var(--gray-900);
+      margin-bottom: 0.8rem;
+    }
+    
+    .auth-subtitle {
+      color: var(--gray-600);
+      text-align: left;
+      line-height: 1.4;
+      font-size: var(--text-base);
+    }
+    
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    
+    .form-label {
+      font-weight: 600;
+      color: var(--gray-700);
+      font-size: var(--text-sm);
+    }
+    
+    .form-input, .form-select {
+      padding: 8px;
+      border: 2px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: var(--text-base);
+      transition: all 0.2s ease;
+      line-height: 1.4;
+      background: white;
+    }
+    
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--primary-500);
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .form-input.error, .form-select.error {
+      border-color: var(--red-500);
+    }
+    
+    .form-error {
+      color: var(--red-600);
+      font-size: var(--text-sm);
+      margin-top: var(--space-xs);
+    }
+    
+    .form-help {
+      color: var(--gray-500);
+      font-size: var(--text-sm);
+      margin-top: var(--space-xs);
+    }
+    
+    .btn-register {
+      background: var(--gradient-primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: var(--text-base);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    
+    .btn-register:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .btn-register:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .btn-register.loading::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      margin: -10px 0 0 -10px;
+      border: 2px solid transparent;
+      border-top: 2px solid white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .auth-footer {
+      text-align: center;
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: 1px solid var(--gray-200);
+    }
+    
+    .auth-footer a {
+      color: var(--primary-600);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .auth-footer p {
+      margin-bottom: 0;
+      margin-top: 1em;
+    }
+    
+    .auth-footer a:hover {
+      text-decoration: underline;
+    }
+    
+    .password-strength {
+      margin-top: var(--space-sm);
+    }
+    
+    .strength-meter {
+      height: 4px;
+      background: var(--gray-200);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-bottom: var(--space-xs);
+    }
+    
+    .strength-fill {
+      height: 100%;
+      transition: all 0.3s ease;
+      border-radius: 2px;
+    }
+    
+    .strength-fill.weak { background: var(--red-500); width: 25%; }
+    .strength-fill.fair { background: var(--yellow-500); width: 50%; }
+    .strength-fill.good { background: var(--blue-500); width: 75%; }
+    .strength-fill.strong { background: var(--green-500); width: 100%; }
+    
+    .strength-text {
+      font-size: var(--text-xs);
+      color: var(--gray-600);
+    }
+    
+    .countries {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    
+    @media (max-width: 640px) {
+      .auth-container {
+        padding: var(--space-md);
+      }
+      
+      .auth-card {
+        padding: 1rem 1rem;
+      }
+      
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">
+          <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+        </div>
+        <h1 class="auth-title">Create Account</h1>
+        <p class="auth-subtitle">Join ChatExchange to start managing CX entries for your domains</p>
+      </div>
+      
+      <form class="auth-form" id="registerForm">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="firstName" class="form-label">First Name</label>
+            <input type="text" id="firstName" name="firstName" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label for="lastName" class="form-label">Last Name</label>
+            <input type="text" id="lastName" name="lastName" class="form-input" required />
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label for="company" class="form-label">Company</label>
+          <input type="text" id="company" name="company" class="form-input" required />
+        </div>
+        
+        <div class="form-group">
+          <label for="country" class="form-label">Country</label>
+          <select id="country" name="country" class="form-select" required>
+            <option value="">Select your country</option>
+            <option value="US">United States</option>
+            <option value="CA">Canada</option>
+            <option value="GB">United Kingdom</option>
+            <option value="DE">Germany</option>
+            <option value="FR">France</option>
+            <option value="IT">Italy</option>
+            <option value="ES">Spain</option>
+            <option value="NL">Netherlands</option>
+            <option value="SE">Sweden</option>
+            <option value="NO">Norway</option>
+            <option value="DK">Denmark</option>
+            <option value="FI">Finland</option>
+            <option value="CH">Switzerland</option>
+            <option value="AT">Austria</option>
+            <option value="BE">Belgium</option>
+            <option value="IE">Ireland</option>
+            <option value="PT">Portugal</option>
+            <option value="PL">Poland</option>
+            <option value="CZ">Czech Republic</option>
+            <option value="HU">Hungary</option>
+            <option value="SK">Slovakia</option>
+            <option value="SI">Slovenia</option>
+            <option value="HR">Croatia</option>
+            <option value="RO">Romania</option>
+            <option value="BG">Bulgaria</option>
+            <option value="GR">Greece</option>
+            <option value="CY">Cyprus</option>
+            <option value="MT">Malta</option>
+            <option value="LU">Luxembourg</option>
+            <option value="EE">Estonia</option>
+            <option value="LV">Latvia</option>
+            <option value="LT">Lithuania</option>
+            <option value="AU">Australia</option>
+            <option value="NZ">New Zealand</option>
+            <option value="JP">Japan</option>
+            <option value="KR">South Korea</option>
+            <option value="SG">Singapore</option>
+            <option value="HK">Hong Kong</option>
+            <option value="TW">Taiwan</option>
+            <option value="IN">India</option>
+            <option value="CN">China</option>
+            <option value="BR">Brazil</option>
+            <option value="MX">Mexico</option>
+            <option value="AR">Argentina</option>
+            <option value="CL">Chile</option>
+            <option value="CO">Colombia</option>
+            <option value="PE">Peru</option>
+            <option value="VE">Venezuela</option>
+            <option value="ZA">South Africa</option>
+            <option value="NG">Nigeria</option>
+            <option value="KE">Kenya</option>
+            <option value="EG">Egypt</option>
+            <option value="MA">Morocco</option>
+            <option value="TN">Tunisia</option>
+            <option value="DZ">Algeria</option>
+            <option value="LY">Libya</option>
+            <option value="SD">Sudan</option>
+            <option value="ET">Ethiopia</option>
+            <option value="GH">Ghana</option>
+            <option value="UG">Uganda</option>
+            <option value="TZ">Tanzania</option>
+            <option value="RW">Rwanda</option>
+            <option value="MW">Malawi</option>
+            <option value="ZM">Zambia</option>
+            <option value="ZW">Zimbabwe</option>
+            <option value="BW">Botswana</option>
+            <option value="NA">Namibia</option>
+            <option value="SZ">Eswatini</option>
+            <option value="LS">Lesotho</option>
+            <option value="MZ">Mozambique</option>
+            <option value="AO">Angola</option>
+            <option value="CM">Cameroon</option>
+            <option value="CI">Côte d'Ivoire</option>
+            <option value="SN">Senegal</option>
+            <option value="ML">Mali</option>
+            <option value="BF">Burkina Faso</option>
+            <option value="NE">Niger</option>
+            <option value="TD">Chad</option>
+            <option value="CF">Central African Republic</option>
+            <option value="CD">Democratic Republic of the Congo</option>
+            <option value="CG">Republic of the Congo</option>
+            <option value="GA">Gabon</option>
+            <option value="GQ">Equatorial Guinea</option>
+            <option value="ST">São Tomé and Príncipe</option>
+            <option value="CV">Cape Verde</option>
+            <option value="GM">Gambia</option>
+            <option value="GW">Guinea-Bissau</option>
+            <option value="GN">Guinea</option>
+            <option value="SL">Sierra Leone</option>
+            <option value="LR">Liberia</option>
+            <option value="TG">Togo</option>
+            <option value="BJ">Benin</option>
+            <option value="NG">Nigeria</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" id="email" name="email" class="form-input" required />
+          <div class="form-help">We'll send you a verification email</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <input type="password" id="password" name="password" class="form-input" required minlength="8" />
+          <div class="password-strength" id="passwordStrength" style="display: none;">
+            <div class="strength-meter">
+              <div class="strength-fill" id="strengthFill"></div>
+            </div>
+            <div class="strength-text" id="strengthText"></div>
+          </div>
+          <div class="form-help">Minimum 8 characters with letters, numbers, and symbols</div>
+        </div>
+        
+        <div class="form-group">
+          <label for="confirmPassword" class="form-label">Confirm Password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" class="form-input" required />
+        </div>
+        
+        <button type="submit" class="btn-register" id="registerBtn">
+          Create Account
+        </button>
+      </form>
+      
+      <div class="auth-footer">
+        <p>Already have an account? <a href="/login">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Password strength indicator
+    const passwordInput = document.getElementById('password');
+    const passwordStrength = document.getElementById('passwordStrength');
+    const strengthFill = document.getElementById('strengthFill');
+    const strengthText = document.getElementById('strengthText');
+
+    passwordInput.addEventListener('input', function() {
+      const password = this.value;
+      if (password.length === 0) {
+        passwordStrength.style.display = 'none';
+        return;
+      }
+
+      passwordStrength.style.display = 'block';
+      const strength = calculatePasswordStrength(password);
+      
+      strengthFill.className = `strength-fill ${strength.class}`;
+      strengthText.textContent = strength.text;
+    });
+
+    function calculatePasswordStrength(password) {
+      let score = 0;
+      const checks = {
+        length: password.length >= 8,
+        lowercase: /[a-z]/.test(password),
+        uppercase: /[A-Z]/.test(password),
+        numbers: /\d/.test(password),
+        symbols: /[!@#$%^&*(),.?":{}|<>]/.test(password)
+      };
+
+      Object.values(checks).forEach(check => {
+        if (check) score++;
+      });
+
+      if (score < 2) return { class: 'weak', text: 'Weak password' };
+      if (score < 3) return { class: 'fair', text: 'Fair password' };
+      if (score < 4) return { class: 'good', text: 'Good password' };
+      return { class: 'strong', text: 'Strong password' };
+    }
+
+    // Form submission
+    const registerForm = document.getElementById('registerForm');
+    const registerBtn = document.getElementById('registerBtn');
+
+    registerForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      // Get form data
+      const formData = new FormData(this);
+      const data = {
+        name: `${formData.get('firstName')} ${formData.get('lastName')}`,
+        company: formData.get('company'),
+        country: formData.get('country'),
+        email: formData.get('email'),
+        password: formData.get('password'),
+        confirmPassword: formData.get('confirmPassword')
+      };
+
+      // Validate password match
+      if (data.password !== data.confirmPassword) {
+        showError('Passwords do not match');
+        return;
+      }
+
+      // Validate password strength
+      if (data.password.length < 8) {
+        showError('Password must be at least 8 characters long');
+        return;
+      }
+
+      // Show loading state
+      registerBtn.disabled = true;
+      registerBtn.classList.add('loading');
+      registerBtn.textContent = 'Creating Account...';
+
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          // Success - redirect to verification page
+          window.location.href = '/verify-email-sent?email=' + encodeURIComponent(data.email);
+        } else {
+          showError(result.error || 'Registration failed. Please try again.');
+        }
+      } catch (error) {
+        console.error('Registration error:', error);
+        showError('Network error. Please check your connection and try again.');
+      } finally {
+        // Reset button state
+        registerBtn.disabled = false;
+        registerBtn.classList.remove('loading');
+        registerBtn.textContent = 'Create Account';
+      }
+    });
+
+    function showError(message) {
+      // Remove existing error messages
+      document.querySelectorAll('.form-error').forEach(el => el.remove());
+      
+      // Create new error message
+      const errorDiv = document.createElement('div');
+      errorDiv.className = 'form-error';
+      errorDiv.textContent = message;
+      
+      // Insert before submit button
+      registerBtn.parentNode.insertBefore(errorDiv, registerBtn);
+    }
+
+    // Real-time validation
+    const inputs = document.querySelectorAll('.form-input, .form-select');
+    inputs.forEach(input => {
+      input.addEventListener('blur', function() {
+        if (this.checkValidity()) {
+          this.classList.remove('error');
+        } else {
+          this.classList.add('error');
+        }
+      });
+    });
+  </script>
+</body>
+</html>

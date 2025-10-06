@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ChatExchange RFC‑01 — CX1 Core: Data Model & Wire Formats</title>
+  <meta name="description" content="Normative specification for CX1: TXT record format, well‑known JSON, validation, and client resolution behavior." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <a class="brand" href="/">
+        <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+      </a>
+      <nav class="nav">
+        <a href="/rfc">RFC‑0</a>
+        <a class="active" href="/rfc-01">RFC‑01</a>
+        <a href="/docs">Docs</a>
+        <a href="/verify">Verify</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="prose">
+      <h1>RFC‑01: CX1 Core — Data Model & Wire Formats (Draft)</h1>
+      <p class="muted">Version 0.1 • Status: Draft for public review • This document uses RFC 2119 keywords (MUST, SHOULD, MAY).</p>
+
+      <h2>1. Scope</h2>
+      <p>Defines the <strong>CX1</strong> core: DNS TXT record grammar, <code>/.well-known/cx.json</code> JSON format, validation rules, canonicalization, and client resolution algorithm. Verification/attestations are defined in RFC‑02.</p>
+
+      <h2>2. Terminology</h2>
+      <ul>
+        <li><strong>Endpoint</strong>: a chat address/handle reachable on a given app.</li>
+        <li><strong>Intent</strong>: purpose of the endpoint (e.g., <code>support</code>, <code>sales</code>).</li>
+        <li><strong>Entry</strong>: one published record describing a single endpoint+intent.</li>
+      </ul>
+
+      <h2>3. DNS TXT Record</h2>
+      <p>Records are published under <code>_cx.&lt;domain&gt;</code> (or <code>_cx.&lt;subdomain&gt;.&lt;domain&gt;</code>). Each entry MUST be a single TXT value string; multiple DNS character‑strings MUST be concatenated as per RFC 1035.</p>
+<pre><code>_cx.&lt;domain&gt;. IN TXT "v=CX1; app=&lt;app&gt;; id=&lt;identifier&gt;; intent=&lt;intent&gt;[; meta=&lt;k:v[,k:v... ]&gt;]"
+</code></pre>
+
+      <h3>3.1 Grammar (ABNF)</h3>
+<pre><code>; ABNF (RFC 5234)
+CXTXT     = "v=" ver ";" WSP* "app=" app ";" WSP* "id=" id ";" WSP* "intent=" intent [ ";" WSP* "meta=" meta ]
+ver       = "CX1"
+app       = 1*( ALPHA / DIGIT / "-" / "_" ) ; lowercase RECOMMENDED
+id        = 1*( %x21 / %x23-3A / %x3C-7E )   ; any printable except DQUOTE and semicolon
+intent    = stdintent / vendorintent
+stdintent = "support" / "sales" / "info" / "hr" / "legal"
+vendorintent = "x-" 1*( ALPHA / DIGIT / "-" / "_" )
+meta      = pair *( "," pair )
+pair      = key ":" value
+key       = 1*( ALPHA / DIGIT / "-" / "_" )
+value     = 1*( %x21 / %x23-3A / %x3C-7E )
+</code></pre>
+      <p><em>Canonicalization</em>: Keys MUST be lowercase. <code>app</code> tokens MUST be lowercase ASCII. E.164 <code>id</code> MUST be in <code>+&lt;countrycode&gt;&lt;number&gt;</code> digits‑only (no spaces or hyphens). URIs MUST be valid per RFC 3986.</p>
+
+      <h3>3.2 Examples</h3>
+<pre><code>_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support; meta=hours:10-18,locale:en-IN"
+_cx.shop.example.com. IN TXT "v=CX1; app=rcs; id=rcs:example_shop; intent=sales"
+_cx.example.com. IN TXT "v=CX1; app=apple; id=abm:yourbrand; intent=info"
+_cx.hr.example.com. IN TXT "v=CX1; app=telegram; id=@yourbrand_hr; intent=hr; meta=locale:en-IN|hi-IN"
+</code></pre>
+
+      <h2>4. Well‑Known JSON</h2>
+      <p>Hosts MAY publish <code>/.well-known/cx.json</code> as an authoritative machine‑readable index. When both TXT and JSON exist, clients SHOULD merge entries, preferring JSON when fields conflict.</p>
+<pre><code>{
+  "version": "CX1",
+  "authoritative_domain": "example.com",
+  "entries": [
+    {"app":"whatsapp","id":"+14155550101","intent":"support","meta":{"hours":"10-18","locale":["en-IN","hi-IN"]}},
+    {"app":"rcs","id":"rcs:example_shop","intent":"sales"}
+  ]
+}
+</code></pre>
+
+      <details>
+        <summary><strong>JSON Schema</strong> (draft 2020‑12)</summary>
+<pre><code>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatexchange.net/schemas/cx1.json",
+  "type": "object",
+  "required": ["version","entries"],
+  "properties": {
+    "version": {"const": "CX1"},
+    "authoritative_domain": {"type":"string"},
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["app","id","intent"],
+        "properties": {
+          "app": {"type":"string","pattern":"^[a-z0-9_-]+$"},
+          "id": {"type":"string"},
+          "intent": {"type":"string"},
+          "meta": {"type":"object","additionalProperties": {"type":["string","number","boolean","array","object"]}}
+        }
+      }
+    }
+  }
+}
+</code></pre>
+      </details>
+
+      <h2>5. Validation</h2>
+      <ul>
+        <li><strong>TXT</strong>: MUST parse per ABNF. Unknown keys MUST be ignored.</li>
+        <li><strong>App</strong>: MUST be in the registered token list (Appendix A) or vendor‑namespace <code>x-*</code>.</li>
+        <li><strong>ID</strong>: For WhatsApp, E.164 only; for others, a valid handle/URI per app rules.</li>
+        <li><strong>Intent</strong>: MUST be from the registry or vendor <code>x-*</code>.</li>
+      </ul>
+
+      <h2>6. Client Resolution Algorithm</h2>
+      <ol>
+        <li>Input: <code>domain</code>, optional <code>preferred_intents[]</code>, optional <code>locale[]</code>, optional <code>apps_allowlist[]</code>.</li>
+        <li>Fetch TXT from <code>_cx.domain</code> (and relevant subdomain if provided).</li>
+        <li>Optionally fetch <code>/.well-known/cx.json</code> and merge entries.</li>
+        <li>Filter to <em>verified</em> entries when verification is available (RFC‑02).</li>
+        <li>Rank by: (a) intent match, (b) locale match (exact then prefix), (c) apps_allowlist, (d) server‑provided priority (future), (e) lexical tie‑break on <code>app,id</code>.</li>
+        <li>Return the top candidate(s) and deep link.</li>
+      </ol>
+
+      <h2>7. Deep Link Conventions (Non‑Normative)</h2>
+      <ul>
+        <li>WhatsApp: <code>https://wa.me/&lt;E164&gt;</code></li>
+        <li>RCS: <code>rcs:&lt;handle&gt;</code> (client‑specific)</li>
+        <li>Apple Business Messages: <code>abm:&lt;business-id&gt;</code></li>
+        <li>Telegram: <code>https://t.me/&lt;handle&gt;</code></li>
+      </ul>
+
+      <h2>8. Security & Privacy</h2>
+      <ul>
+        <li>DNSSEC RECOMMENDED. Short TTLs for agility (≤ 1 hour).</li>
+        <li>Clients MUST avoid leaking user identifiers in discovery requests.</li>
+        <li>Attestations and transparency log are specified in RFC‑02.</li>
+      </ul>
+
+      <h2>9. Operational Guidance</h2>
+      <ul>
+        <li>One entry per endpoint/intent. Use subdomains to scope (e.g., <code>_cx.apac.example.com</code>).</li>
+        <li>Locales MAY be expressed in <code>meta</code> as BCP‑47 tags.</li>
+        <li>Vendor extensions MUST use <code>x-</code> prefix.</li>
+      </ul>
+
+      <h2>Appendix A — Token Registries (Provisional)</h2>
+      <h3>A.1 Apps</h3>
+<pre><code>whatsapp, rcs, apple, telegram, line, viber, wechat, signal</code></pre>
+      <h3>A.2 Intents</h3>
+<pre><code>support, sales, info, hr, legal</code></pre>
+
+      <h2>Change Log</h2>
+      <ul>
+        <li>0.1 — Initial draft.</li>
+      </ul>
+
+      <hr />
+      <p>Feedback: <a href="mailto:himanshu@edgecx.com">himanshu@edgecx.com</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <a class="brand" href="/">
+          <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+        </a>
+      </div>
+      <nav class="footer-nav">
+        <a href="/rfc">RFC‑0</a>
+        <a href="/docs">Docs</a>
+        <a href="/verify">Verify</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

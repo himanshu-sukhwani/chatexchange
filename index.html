@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ChatExchange — The CX Entry for the Internet</title>
+  <meta name="description" content="Publish verifiable CX Entries for your domain. Let users and AIs discover your official chat handles—WhatsApp, RCS, iMessage, and more—safely and instantly." />
+  <meta property="og:title" content="ChatExchange — The CX Entry for the Internet" />
+  <meta property="og:description" content="A DNS-style, verifiable directory for your official chat endpoints. Discovery • Safety • Interop." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://chatexchange.net/" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "ChatExchange",
+    "url": "https://chatexchange.net",
+    "logo": "https://chatexchange.net/logo.svg",
+    "sameAs": ["https://x.com/chatexchange"],
+    "description": "DNS-style, verifiable CX Entries for chat discovery across WhatsApp, RCS, iMessage, and more."
+  }
+  </script>
+  <style>
+    .gradient-hero{background: radial-gradient(1200px 600px at 80% -50%, #99f6e4 0%, transparent 50%),radial-gradient(1000px 600px at -10% -30%, #93c5fd 0%, transparent 55%),linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);}
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <a class="brand" href="/">
+        <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+      </a>
+      <nav class="nav">
+        <a href="/rfc">RFC‑0</a>
+        <a href="/rfc-01">RFC‑01</a>
+        <a href="/docs">Docs</a>
+        <a href="/verify">Verify</a>
+        <a href="/login">Sign In</a>
+        <a class="btn btn-primary" href="/register">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <section class="hero-container">
+        <div class="hero container">
+            <div class="hero-content">
+                <div class="hero-text fade-in-up">
+                <h1>The <span class="accent">CX Entry</span> for the Internet</h1>
+                <p class="lead">Publish a verifiable record of your official chat handles—<strong>WhatsApp</strong>, <strong>RCS</strong>, <strong>Apple Messages for Business</strong>, and more—so customers and AIs always reach the right channel.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="/register">Reserve your namespace</a>
+                    <a class="btn btn-secondary" href="/rfc">Read RFC‑0</a>
+                </div>
+                <div class="hero-badges">
+                    <span class="badge">🔍 Discovery</span>
+                    <span class="badge">🛡️ Safety</span>
+                    <span class="badge">🔗 Interoperability</span>
+                </div>
+                </div>
+                <div class="hero-visual fade-in" aria-hidden="true">
+                <div class="code-card">
+                    <div class="code-header">
+                    <div class="code-dots">
+                        <div class="code-dot red"></div>
+                        <div class="code-dot yellow"></div>
+                        <div class="code-dot green"></div>
+                    </div>
+                    <span class="code-title">DNS Configuration</span>
+                    </div>
+                    <div class="code-content"><pre><code>;; Example DNS TXT Records
+_cx.example.com.  IN TXT  "v=CX1; app=whatsapp; id=+1-415-555-0101; intent=support"
+_cx.example.com.  IN TXT  "v=CX1; app=rcs;      id=sms:+15554443333?service_id=botID; intent=sales"
+_cx.example.com.  IN TXT  "v=CX1; app=apple;    id=apple:business_chat; intent=info"
+
+;; Optional Gateway
+cx.example.com.   IN A    gateway.chatexchange.net/example.com</code></pre>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <h3>🚀 How it works</h3>
+                    <ol>
+                    <li><strong>Publish CX TXT records</strong> for your domain with chat endpoints and intents.</li>
+                    <li><strong>Point cx.yourdomain.com</strong> A/AAAA to your gateway for client-side routing (optional).</li>
+                    <li><strong>Verify ownership</strong> to get the green checkmark for trusted discovery.</li>
+                    <li><strong>Get discovered</strong> by AI assistants and users across all chat platforms.</li>
+                    </ol>
+                </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="get-started" class="section">
+      <div class="container">
+        <div class="grid-2">
+          <div class="card">
+            <h2>Publish your CX Entries</h2>
+            <p>Use our generator to create standards‑compliant CX TXT records for each chat app and intent.</p>
+            <a class="btn btn-primary" href="/verify#generator">Generate CX record</a>
+          </div>
+          <div class="card">
+            <h2>Verify your domain</h2>
+            <p>Instant verification using DNS, HTML tag, or file upload. Earn a verifiable badge for discovery APIs.</p>
+            <a class="btn btn-secondary" href="/verify">Verify now</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>Why ChatExchange?</h2>
+          <p>The future of chat discovery is verifiable, interoperable, and AI-ready.</p>
+        </div>
+        <div class="grid-3">
+          <div class="feat">
+            <span class="feat-icon">🤖</span>
+            <h3>AI‑Ready Discovery</h3>
+            <p>Let AI assistants resolve "Talk to <em>yourbrand</em> support on WhatsApp" directly from your domain's CX entries. No more guessing or manual lookups.</p>
+          </div>
+          <div class="feat">
+            <span class="feat-icon">🛡️</span>
+            <h3>Phish Resistance</h3>
+            <p>Remove ambiguity and prevent spoofing. Customers and bots validate your official handles through DNS before initiating any chat connection.</p>
+          </div>
+          <div class="feat">
+            <span class="feat-icon">🔗</span>
+            <h3>Multi‑App Interop</h3>
+            <p>Publish WhatsApp, RCS, Apple Messages, Telegram, Line, or custom gateways under one verifiable namespace. Universal chat discovery.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="marquee">
+      <div class="marquee-track" aria-hidden="true">
+        <span>WhatsApp</span><span>RCS</span><span>Apple Business Messages</span><span>Telegram</span><span>Line</span><span>Viber</span><span>WeChat</span>
+        <span>WhatsApp</span><span>RCS</span><span>Apple Business Messages</span><span>Telegram</span><span>Line</span><span>Viber</span><span>WeChat</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <a class="brand" href="/">
+          <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+        </a>
+        <p>© <span id="y"></span> ChatExchange. All rights reserved.</p>
+      </div>
+      <nav class="footer-nav">
+        <a href="/rfc">RFC‑0</a>
+        <a href="/rfc-01">RFC‑01</a>
+        <a href="/docs">Docs</a>
+        <a href="/verify">Verify</a>
+        <a href="mailto:hello@chatexchange.net">Contact</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="/script.js"></script>
+  <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+</body>
+</html>

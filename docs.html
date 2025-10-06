@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ChatExchange Docs — Publish & Verify CX Entries</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <a class="brand" href="/">
+        <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+      </a>
+      <nav class="nav">
+        <a href="/rfc">RFC‑0</a>
+        <a href="/rfc-01">RFC‑01</a>
+        <a class="active" href="/docs">Docs</a>
+        <a href="/verify">Verify</a>
+        <a class="btn btn-primary" href="/verify#generator">Generate CX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="prose">
+    <h1>Docs</h1>
+    <h2>Quick Start</h2>
+    <ol>
+      <li>Choose your intents (support, sales, info, etc.).</li>
+      <li>Create TXT records under <code>_cx.yourdomain.com</code> (or subdomain).</li>
+      <li>Verify ownership on <a href="/verify.html">/verify</a> to receive an attestation.</li>
+    </ol>
+
+<pre><code>_cx.yourdomain.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"
+</code></pre>
+
+    <h2>Well‑Known JSON (Preview)</h2>
+<pre><code>{
+  "version": "CX1",
+  "entries": [
+    {"app":"whatsapp","id":"+14155550101","intent":"support"},
+    {"app":"rcs","id":"rcs:yourbrand","intent":"sales"}
+  ]
+}
+</code></pre>
+
+    <h2>Client Behavior</h2>
+    <ul>
+      <li>Resolve <code>_cx.&lt;domain&gt;</code> TXT</li>
+      <li>Prefer verified/attested results</li>
+      <li>Open native app deep links where possible</li>
+    </ul>
+
+    <h2>FAQ</h2>
+    <p><strong>Q:</strong> Is CX Entry a replacement for MX?<br/>
+    <strong>A:</strong> No. CX is for <em>chat endpoint discovery</em> and intents; MX is for mail routing.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <a class="brand" href="/">
+          <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+        </a>
+      </div>
+      <nav class="footer-nav">
+        <a href="/rfc">RFC‑0</a>
+        <a href="/rfc-01">RFC‑01</a>
+        <a href="/verify">Verify</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

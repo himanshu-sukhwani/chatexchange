@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Verify Domain — ChatExchange</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <a class="brand" href="/">
+        <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+      </a>
+      <nav class="nav">
+        <a href="/rfc">RFC‑0</a>
+        <a href="/rfc-01">RFC‑01</a>
+        <a href="/docs">Docs</a>
+        <a class="active" href="/verify">Verify</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+    <section class="card" style="margin-bottom: 2rem;">
+      <h1>🔐 Verify your domain</h1>
+      <p>Choose one verification method below. After adding the token to your domain, click the Verify button.</p>
+      <div class="grid-3">
+        <div class="verify-method">
+          <h3>DNS TXT</h3>
+          <code id="dnsLabel">_cx.verify.example.com</code>
+          <code id="dnsValue">CX-VERIFY=abcd1234</code>
+        </div>
+        <div class="verify-method">
+          <h3>HTML tag</h3>
+<pre><code>&lt;meta name="chatexchange-verify" content="abcd1234"&gt;</code></pre>
+        </div>
+        <div class="verify-method">
+          <h3>File upload</h3>
+          <code>/.well-known/chatexchange-verify.txt</code>
+          <code>abcd1234</code>
+        </div>
+      </div>
+      <div class="row">
+        <input id="domain" class="input" placeholder="yourdomain.com" />
+        <button class="btn btn-primary" id="btn-verify">Verify Domain</button>
+      </div>
+      <p id="verifyResult" class="muted"></p>
+    </section>
+
+    <section id="generator" class="card">
+      <h2>⚙️ CX Record Generator</h2>
+      <p style="color: var(--muted); margin-bottom: 1.5rem;">Create standards-compliant CX TXT records for your chat endpoints.</p>
+      <div class="grid-4">
+        <div class="form-group">
+          <label>Domain</label>
+          <input id="g-domain" class="input" placeholder="yourdomain.com" />
+        </div>
+        <div class="form-group">
+          <label>App</label>
+          <select id="g-app" class="input">
+            <option value="whatsapp">whatsapp</option>
+            <option value="rcs">rcs</option>
+            <option value="apple">apple</option>
+            <option value="telegram">telegram</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Identifier</label>
+          <input id="g-id" class="input" placeholder="+14155550101 or rcs:handle" />
+        </div>
+        <div class="form-group">
+          <label>Intent</label>
+          <select id="g-intent" class="input">
+            <option>support</option>
+            <option>sales</option>
+            <option>info</option>
+            <option>hr</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn btn-secondary" id="btn-generate">Generate TXT</button>
+        <button class="btn btn-ghost" id="btn-copy">Copy</button>
+      </div>
+<pre id="g-output"><code>_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"</code></pre>
+      <p class="muted">Add this TXT under <code>_cx.&lt;domain&gt;</code>. Propagation may take a few minutes.</p>
+    </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <a class="brand" href="/">
+          <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+        </a>
+      </div>
+      <nav class="footer-nav">
+        <a href="/rfc">RFC‑0</a>
+        <a href="/rfc-01">RFC‑01</a>
+        <a href="/docs">Docs</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/script.js"></script>
+  <script>
+    (function(){
+      const $ = (s)=>document.querySelector(s);
+      const out = $('#g-output code');
+      function render(){
+        const d=$('#g-domain').value||'example.com',a=$('#g-app').value||'whatsapp',id=$('#g-id').value||'+14155550101',it=$('#g-intent').value||'support';
+        out.textContent=`_cx.${d}. IN TXT "v=CX1; app=${a}; id=${id}; intent=${it}"`;
+      }
+      ['#g-domain','#g-app','#g-id','#g-intent'].forEach(s=>document.querySelector(s).addEventListener('input',render));
+      $('#btn-generate').addEventListener('click',render);
+      $('#btn-copy').addEventListener('click',()=>{navigator.clipboard.writeText(out.textContent)});
+      $('#btn-verify').addEventListener('click',()=>{
+        const d=$('#domain').value.trim();
+        const el=$('#verifyResult');
+        if(!d){el.textContent='Enter a domain to verify.'; return;}
+        el.textContent='Verification initiated. Add one of the tokens and try again.';
+      });
+    })();
+  </script>
+</body>
+</html>
