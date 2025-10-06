@@ -1044,7 +1044,7 @@ body.nav-open {
 
 /* Feature Cards */
 .feat {
-  text-align: center;
+  text-align: left;
   padding: var(--space-10);
   border-radius: var(--radius-xl);
   background: var(--surface);
@@ -1289,13 +1289,15 @@ body.nav-open {
   padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 0.875em;
+  font-size: 1em;
+  line-height: 2.4;
   border: 1px solid rgba(14, 165, 233, 0.2);
   font-weight: 500;
 }
 
 .prose ul, .prose ol {
   margin: var(--space-6) 0;
+  margin-left: 1em;
   padding-left: var(--space-8);
 }
 

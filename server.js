@@ -644,8 +644,8 @@ app.get('/rfc', (req, res) => {
   res.sendFile(path.join(__dirname, 'rfc.html'));
 });
 
-app.get('/rfc-01', (req, res) => {
-  res.sendFile(path.join(__dirname, 'rfc-01.html'));
+app.get('/spec', (req, res) => {
+  res.sendFile(path.join(__dirname, 'spec.html'));
 });
 
 app.get('/docs', (req, res) => {
@@ -801,7 +801,7 @@ app.listen(PORT, () => {
    • GET  /login               - Login page
    • GET  /verify-email-sent   - Email verification page
    • GET  /rfc                 - Charter specification
-   • GET  /rfc-01              - RFC-01 specification
+   • GET  /spec                - Technical specification
    • GET  /docs                - Documentation
    • GET  /verify              - Domain verification
    

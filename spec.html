@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Technical Specification — ChatExchange</title>
+  <link rel="icon" href="/favicon.png" type="image/png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <a class="brand" href="/">
+        <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+      </a>
+      
+      <!-- Mobile Menu Button -->
+      <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      
+      <!-- Navigation Menu -->
+      <nav class="nav" id="main-nav">
+        <a href="/">Home</a>
+        <a href="/rfc">Charter</a>
+        <a class="active" href="/spec">Spec</a>
+        <a href="/docs">Docs</a>
+        <a href="/verify">Verify</a>
+        <a href="/login">Sign In</a>
+        <a class="btn btn-primary" href="/register">Get Started</a>
+      </nav>
+      
+      <!-- Mobile Navigation Overlay -->
+      <nav class="mobile-nav" id="mobile-nav">
+        <div class="mobile-nav-content">
+          <a href="/">Home</a>
+          <a href="/rfc">Charter</a>
+          <a class="active" href="/spec">Spec</a>
+          <a href="/docs">Docs</a>
+          <a href="/verify">Verify</a>
+          <a href="/login">Sign In</a>
+          <a class="btn btn-primary" href="/register">Get Started</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="prose">
+    <h1>Core — Data Model & Wire Formats</h1>
+    
+    <div class="charter-meta">
+      <p><strong>Version:</strong> RFC-CX-001 • <strong>Status:</strong> Draft for Public Review • <strong>Intended Status:</strong> Informational</p>
+      <p><strong>Author:</strong> Chat Exchange Working Group • <strong>Date:</strong> 2025-10-06 • <strong>Expires:</strong> 2026-04-06</p>
+      <p><strong>This document uses <a href="https://www.rfc-editor.org/rfc/rfc2119" target="_blank">RFC 2119</a> keywords (MUST, SHOULD, MAY).</strong></p>
+    </div>
+
+    <h2>1 · Scope</h2>
+    <p>This document defines the <strong>CX1 Core</strong>:</p>
+    <ul>
+      <li>DNS TXT record grammar</li>
+      <li>Optional <code>/.well-known/cx.json</code> JSON format</li>
+      <li>Validation and canonicalization rules</li>
+      <li>Client resolution algorithm</li>
+    </ul>
+    <p>Verification and attestations are defined separately in <strong>RFC-02</strong>.</p>
+
+    <h2>2 · Terminology</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Term</th>
+          <th>Definition</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Endpoint</strong></td>
+          <td>A chat address or handle reachable on a given app.</td>
+        </tr>
+        <tr>
+          <td><strong>Intent</strong></td>
+          <td>The purpose of the endpoint (e.g., support, sales).</td>
+        </tr>
+        <tr>
+          <td><strong>Entry</strong></td>
+          <td>One published record describing a single endpoint + intent.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3 · DNS TXT Record</h2>
+    <p>Records are published under <code>_cx.&lt;domain&gt;</code> or <code>_cx.&lt;subdomain&gt;.&lt;domain&gt;</code>.<br>
+    Each entry MUST be a single TXT value string; multiple DNS character-strings MUST be concatenated per <a href="https://www.rfc-editor.org/rfc/rfc1035" target="_blank">RFC 1035</a>.</p>
+
+    <pre><code>_cx.&lt;domain&gt;. IN TXT "v=CX1; app=&lt;app&gt;; id=&lt;identifier&gt;; intent=&lt;intent&gt;[; meta=&lt;k:v[,k:v... ]&gt;]"</code></pre>
+
+    <h3>3.1 Grammar (ABNF per RFC 5234)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Rule</th>
+          <th>Definition</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>CXTXT</code></td>
+          <td><code>"v=" ver ";" WSP* "app=" app ";" WSP* "id=" id ";" WSP* "intent=" intent [ ";" WSP* "meta=" meta ]</code></td>
+          <td>Main record format</td>
+        </tr>
+        <tr>
+          <td><code>ver</code></td>
+          <td><code>"CX1"</code></td>
+          <td>Version identifier</td>
+        </tr>
+        <tr>
+          <td><code>app</code></td>
+          <td><code>1*( ALPHA / DIGIT / "-" / "_" )</code></td>
+          <td>lowercase RECOMMENDED</td>
+        </tr>
+        <tr>
+          <td><code>id</code></td>
+          <td><code>1*( %x21 / %x23-3A / %x3C-7E )</code></td>
+          <td>printable, no DQUOTE/semicolon</td>
+        </tr>
+        <tr>
+          <td><code>intent</code></td>
+          <td><code>stdintent / vendorintent</code></td>
+          <td>Standard or vendor intent</td>
+        </tr>
+        <tr>
+          <td><code>stdintent</code></td>
+          <td><code>"support" / "sales" / "info" / "hr" / "legal"</code></td>
+          <td>Standard intents</td>
+        </tr>
+        <tr>
+          <td><code>vendorintent</code></td>
+          <td><code>"x-" 1*( ALPHA / DIGIT / "-" / "_" )</code></td>
+          <td>Vendor-specific intents</td>
+        </tr>
+        <tr>
+          <td><code>meta</code></td>
+          <td><code>pair *( "," pair )</code></td>
+          <td>Metadata key-value pairs</td>
+        </tr>
+        <tr>
+          <td><code>pair</code></td>
+          <td><code>key ":" value</code></td>
+          <td>Single metadata pair</td>
+        </tr>
+        <tr>
+          <td><code>key</code></td>
+          <td><code>1*( ALPHA / DIGIT / "-" / "_" )</code></td>
+          <td>Metadata key</td>
+        </tr>
+        <tr>
+          <td><code>value</code></td>
+          <td><code>1*( %x21 / %x23-3A / %x3C-7E )</code></td>
+          <td>Metadata value</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Canonicalization</h3>
+    <ul>
+      <li>Keys MUST be lowercase.</li>
+      <li>app tokens MUST be lowercase ASCII.</li>
+      <li>id for WhatsApp MUST use E.164 format (+&lt;countrycode&gt;&lt;number&gt;).</li>
+      <li>URIs MUST be valid per <a href="https://www.rfc-editor.org/rfc/rfc3986" target="_blank">RFC 3986</a></li>
+    </ul>
+
+    <h3>3.2 Examples</h3>
+    <pre><code>_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support; meta=hours:10-18,locale:en-IN"
+_cx.shop.example.com. IN TXT "v=CX1; app=rcs; id=rcs:example_shop; intent=sales"
+_cx.example.com. IN TXT "v=CX1; app=apple; id=abm:yourbrand; intent=info"
+_cx.hr.example.com. IN TXT "v=CX1; app=telegram; id=@yourbrand_hr; intent=hr; meta=locale:en-IN|hi-IN"</code></pre>
+
+    <h2>4 · Well-Known JSON Representation</h2>
+    <p>Domains MAY publish <code>/.well-known/cx.json</code> as an authoritative, machine-readable index.<br>
+    When both TXT and JSON exist, clients SHOULD merge entries, preferring JSON when fields conflict.</p>
+
+    <pre><code>{
+  "version": "CX1",
+  "authoritative_domain": "example.com",
+  "entries": [
+    {
+      "app": "whatsapp",
+      "id": "+14155550101",
+      "intent": "support",
+      "meta": { "hours": "10-18", "locale": ["en-IN", "hi-IN"] }
+    },
+    { "app": "rcs", "id": "rcs:example_shop", "intent": "sales" }
+  ]
+}</code></pre>
+
+    <h3>JSON Schema (draft 2020-12)</h3>
+    <p>A minimal example for tooling:</p>
+    <pre><code>{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CX1 Record Set",
+  "type": "object",
+  "required": ["version", "entries"],
+  "properties": {
+    "version": { "const": "CX1" },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["app", "id", "intent"],
+        "properties": {
+          "app": { "type": "string" },
+          "id": { "type": "string" },
+          "intent": { "type": "string" },
+          "meta": { "type": "object" }
+        }
+      }
+    }
+  }
+}</code></pre>
+
+    <h2>5 · Validation Rules</h2>
+    <ul>
+      <li>TXT MUST parse per ABNF. Unknown keys MUST be ignored.</li>
+      <li>App MUST be in the registered token list (Appendix A) or vendor namespace <code>x-*</code>.</li>
+      <li>ID MUST follow app-specific rules (E.164 for WhatsApp, URI for others).</li>
+      <li>Intent MUST be from registry or vendor <code>x-*</code>.</li>
+      <li>Duplicate intents for the same app and domain SHOULD be rejected.</li>
+      <li>JSON files MUST serve over HTTPS.</li>
+    </ul>
+
+    <h2>6 · Client Resolution Algorithm</h2>
+    <p><strong>Input:</strong><br>
+    domain, optional preferred_intents[], locale[], apps_allowlist[]</p>
+
+    <h3>Process</h3>
+    <ol>
+      <li>Fetch TXT records from <code>_cx.domain</code> (and subdomains if provided).</li>
+      <li>Optionally fetch <code>/.well-known/cx.json</code> and merge entries.</li>
+      <li>Filter to verified entries when available (see RFC-02).</li>
+      <li>Rank candidates by:
+        <ol type="a">
+          <li>intent match</li>
+          <li>locale match (exact → prefix)</li>
+          <li>apps_allowlist</li>
+          <li>server-provided priority (future)</li>
+          <li>lexical tie-break on app,id</li>
+        </ol>
+      </li>
+      <li>Return top candidate(s) and compose deep link.</li>
+    </ol>
+
+    <h2>7 · Deep Link Conventions (Non-Normative)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>App</th>
+          <th>Deep-Link Format</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>WhatsApp</td>
+          <td><code>https://wa.me/&lt;E164&gt;</code></td>
+        </tr>
+        <tr>
+          <td>RCS</td>
+          <td><code>rcs:&lt;handle&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Apple Business Messages</td>
+          <td><code>abm:&lt;business-id&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Telegram</td>
+          <td><code>https://t.me/&lt;handle&gt;</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>8 · Security & Privacy Considerations</h2>
+    <ul>
+      <li><strong>DNSSEC</strong> RECOMMENDED.</li>
+      <li>Short TTLs (≤ 1 hour) encouraged for agility.</li>
+      <li>Clients MUST avoid leaking user identifiers in discovery requests.</li>
+      <li>JSON fetches MUST use HTTPS.</li>
+      <li>Attestations and transparency log are defined in RFC-02.</li>
+    </ul>
+
+    <h2>9 · Operational Guidance</h2>
+    <ul>
+      <li>One entry per endpoint/intent.</li>
+      <li>Use subdomains to scope (e.g., <code>_cx.apac.example.com</code>).</li>
+      <li>Locales MAY be expressed in meta as <a href="https://www.rfc-editor.org/rfc/rfc5646" target="_blank">BCP 47</a> tags.</li>
+      <li>Vendor extensions MUST use <code>x-</code> prefix.</li>
+      <li>Recommended TTL: 3600 seconds.</li>
+    </ul>
+
+    <h2>Appendix A — Token Registries (Provisional)</h2>
+    
+    <h3>A.1 Registered Apps</h3>
+    <p><code>whatsapp, rcs, apple, telegram, line, viber, wechat, signal</code></p>
+
+    <h3>A.2 Registered Intents</h3>
+    <p><code>support, sales, info, hr, legal</code></p>
+
+    <h2>Change Log</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Date</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0.1</td>
+          <td>2025-10-06</td>
+          <td>Initial draft for public review.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <hr />
+    <p class="muted">Feedback: <a href="mailto:himanshu@edgecx.com">himanshu@edgecx.com</a></p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div>
+        <a class="brand" href="/">
+          <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
+        </a>
+      </div>
+      <nav class="footer-nav">
+        <a href="/rfc">Charter</a>
+        <a href="/spec">Spec</a>
+        <a href="/docs">Docs</a>
+        <a href="/verify">Verify</a>
+      </nav>
+    </div>
+  </footer>
+  
+  <script src="/script.js"></script>
+  <script>
+    // Mobile Navigation Toggle
+    document.addEventListener('DOMContentLoaded', function() {
+      const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+      const mobileNav = document.querySelector('.mobile-nav');
+      const body = document.body;
+      
+      if (mobileMenuToggle && mobileNav) {
+        mobileMenuToggle.addEventListener('click', function() {
+          const isExpanded = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
+          
+          mobileMenuToggle.setAttribute('aria-expanded', !isExpanded);
+          mobileNav.classList.toggle('active');
+          mobileMenuToggle.classList.toggle('active');
+          body.classList.toggle('nav-open');
+          
+          if (!isExpanded) {
+            const firstLink = mobileNav.querySelector('a');
+            if (firstLink) {
+              setTimeout(() => firstLink.focus(), 100);
+            }
+          }
+        });
+        
+        document.addEventListener('click', function(event) {
+          if (!mobileMenuToggle.contains(event.target) && 
+              !mobileNav.contains(event.target) && 
+              mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        document.addEventListener('keydown', function(event) {
+          if (event.key === 'Escape' && mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        window.addEventListener('resize', function() {
+          if (window.innerWidth >= 768 && mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        function closeMobileNav() {
+          mobileMenuToggle.setAttribute('aria-expanded', 'false');
+          mobileNav.classList.remove('active');
+          mobileMenuToggle.classList.remove('active');
+          body.classList.remove('nav-open');
+          mobileMenuToggle.focus();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

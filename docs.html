@@ -25,7 +25,7 @@
       <nav class="nav" id="main-nav">
         <a href="/">Home</a>
         <a href="/rfc">Charter</a>
-        <a href="/rfc-01">RFC‑01</a>
+        <a href="/spec">Spec</a>
         <a class="active" href="/docs">Docs</a>
         <a href="/verify">Verify</a>
         <a href="/login">Sign In</a>
@@ -37,7 +37,7 @@
         <div class="mobile-nav-content">
           <a href="/">Home</a>
           <a href="/rfc">Charter</a>
-          <a href="/rfc-01">RFC‑01</a>
+          <a href="/spec">Spec</a>
           <a class="active" href="/docs">Docs</a>
           <a href="/verify">Verify</a>
           <a href="/login">Sign In</a>
@@ -49,37 +49,162 @@
 
   <main class="section">
     <div class="prose">
-    <h1>Docs</h1>
-    <h2>Quick Start</h2>
+    <h1>📘 Chat Exchange Developer Docs</h1>
+    
+    <div class="charter-meta">
+      <p><strong>Version:</strong> 0.1 • <strong>Status:</strong> Draft for Public Review • <strong>Last updated:</strong> 2025-10-06</p>
+    </div>
+
+    <h2>🚀 Quick Start</h2>
     <ol>
-      <li>Choose your intents (support, sales, info, etc.).</li>
-      <li>Create TXT records under <code>_cx.yourdomain.com</code> (or subdomain).</li>
-      <li>Verify ownership on <a href="/verify.html">/verify</a> to receive an attestation.</li>
-    </ol>
-
-<pre><code>_cx.yourdomain.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"
-</code></pre>
-
-    <h2>Well‑Known JSON (Preview)</h2>
-<pre><code>{
+      <li><strong>Choose your intents</strong><br>
+      Decide which chat purposes you want to expose —<br>
+      <code>support</code>, <code>sales</code>, <code>info</code>, <code>hr</code>, or your own <code>x-*</code> custom intents.</li>
+      
+      <li><strong>Create DNS TXT records</strong><br>
+      Publish CX Entries under <code>_cx.yourdomain.com</code> (or subdomain for regional/business-unit scopes).
+      <pre><code>_cx.yourdomain.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"
+_cx.yourdomain.com. IN TXT "v=CX1; app=rcs; id=rcs:yourbrand; intent=sales"</code></pre></li>
+      
+      <li><strong>Verify ownership</strong><br>
+      Visit <a href="/verify">https://chatexchange.net/verify</a> to confirm DNS control.<br>
+      You'll receive an <strong>attestation signature</strong> recorded in the public trust log.</li>
+      
+      <li><strong>(Optional) Publish a JSON file</strong><br>
+      If you prefer HTTP discovery, you may host a structured index:
+      <pre><code>{
   "version": "CX1",
   "entries": [
-    {"app":"whatsapp","id":"+14155550101","intent":"support"},
-    {"app":"rcs","id":"rcs:yourbrand","intent":"sales"}
+    { "app": "whatsapp", "id": "+14155550101", "intent": "support" },
+    { "app": "rcs", "id": "rcs:yourbrand", "intent": "sales" }
   ]
-}
-</code></pre>
+}</code></pre>
+      Save as <code>/.well-known/cx.json</code>.</li>
+    </ol>
 
-    <h2>Client Behavior</h2>
+    <h2>🧩 Client Behavior</h2>
+    <ol>
+      <li><strong>Resolver Lookup</strong>
+        <ul>
+          <li>Fetch TXT records from <code>_cx.&lt;domain&gt;</code></li>
+          <li>Optionally fetch <code>/.well-known/cx.json</code></li>
+          <li>Merge entries; prefer JSON fields when conflicts occur</li>
+        </ul>
+      </li>
+      <li><strong>Verification</strong>
+        <ul>
+          <li>Prefer verified/attested results (see <a href="/spec">RFC-02: Verification & Attestation</a>)</li>
+          <li>Reject expired or unverified responses when possible</li>
+        </ul>
+      </li>
+      <li><strong>Open Chat</strong>
+        <ul>
+          <li>Use deep links to open native apps</li>
+          <li>Fallback to a web redirect if unsupported on device</li>
+        </ul>
+      </li>
+    </ol>
+
+    <table>
+      <thead>
+        <tr>
+          <th>App</th>
+          <th>Deep-Link Format</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>WhatsApp</td>
+          <td><code>https://wa.me/&lt;E164&gt;</code></td>
+        </tr>
+        <tr>
+          <td>RCS</td>
+          <td><code>rcs:&lt;handle&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Apple Business Chat</td>
+          <td><code>abm:&lt;business-id&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Telegram</td>
+          <td><code>https://t.me/&lt;handle&gt;</code></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>⚙️ API Reference (Preview)</h2>
+    <p>Developers may use the public <strong>Resolver API</strong> to query verified CX Entries:</p>
+    
+    <pre><code>GET https://api.chatexchange.net/resolve?domain=example.com</code></pre>
+
+    <h3>Response</h3>
+    <pre><code>{
+  "verified": true,
+  "entries": [
+    {
+      "app": "whatsapp",
+      "id": "+14155550101",
+      "intent": "support",
+      "meta": { "locale": "en-IN" }
+    }
+  ]
+}</code></pre>
+
+    <p><strong>Rate Limits:</strong> 1000 requests / day (free tier)<br>
+    <strong>Authentication:</strong> None required for public data.<br>
+    <strong>Schema:</strong> <a href="https://chatexchange.net/.well-known/openapi.json" target="_blank">/.well-known/openapi.json</a></p>
+
+    <h2>🧠 Example Workflows</h2>
+    <p><strong>For Businesses</strong><br>
+    <em>Add a single TXT record once and be discoverable by all chat clients and AI systems.</em></p>
+
+    <p><strong>For Developers</strong><br>
+    <em>Use the resolver to display verified chat buttons or to build CRM integrations.</em></p>
+
+    <p><strong>For AI Platforms</strong><br>
+    <em>Safely locate real business endpoints before sending a message.</em></p>
+
+    <h2>🔐 Verification Overview</h2>
     <ul>
-      <li>Resolve <code>_cx.&lt;domain&gt;</code> TXT</li>
-      <li>Prefer verified/attested results</li>
-      <li>Open native app deep links where possible</li>
+      <li>Ownership proven via DNS control</li>
+      <li>Attestations cryptographically signed</li>
+      <li>Transparency log ensures immutability</li>
+      <li>Clients verify signature before accepting entry</li>
+    </ul>
+    <p>Learn more in <a href="/spec">RFC-02: Verification & Attestation (Draft)</a>.</p>
+
+    <h2>❓ FAQ</h2>
+    <p><strong>Q: Is CX Entry a replacement for MX?</strong><br>
+    <strong>A:</strong> No. CX handles <strong>chat endpoint discovery</strong> and intents; MX handles <strong>mail routing</strong>.</p>
+
+    <p><strong>Q: Can I use multiple chat apps per domain?</strong><br>
+    <strong>A:</strong> Yes. Add one record per app/intent pair.</p>
+
+    <p><strong>Q: How do I handle multiple regions or brands?</strong><br>
+    <strong>A:</strong> Use subdomains — e.g., <code>_cx.apac.example.com</code>, <code>_cx.shop.example.com</code>.</p>
+
+    <p><strong>Q: Is JSON required?</strong><br>
+    <strong>A:</strong> No. TXT records are canonical. JSON is optional for machine-readability.</p>
+
+    <p><strong>Q: What about privacy?</strong><br>
+    <strong>A:</strong> CX only exposes business endpoints, never personal identifiers. Use short TTLs if needed.</p>
+
+    <h2>🧱 Tools & SDKs (Coming Soon)</h2>
+    <ul>
+      <li><code>cx-cli</code> — command-line tool to create & validate records</li>
+      <li><code>@chatexchange/sdk</code> — Node.js package for resolvers</li>
+      <li><code>cx-python</code> — lightweight Python client</li>
+      <li><code>resolver API</code> — public REST endpoint (preview live)</li>
     </ul>
 
-    <h2>FAQ</h2>
-    <p><strong>Q:</strong> Is CX Entry a replacement for MX?<br/>
-    <strong>A:</strong> No. CX is for <em>chat endpoint discovery</em> and intents; MX is for mail routing.</p>
+    <h2>💬 Contributing</h2>
+    <p>Feedback, issues, or pull requests welcome at<br>
+    👉 <a href="https://github.com/himanshu-sukhwani/chatexchange" target="_blank">github.com/himanshu-sukhwani/chatexchange</a></p>
+
+    <p>Contact the editors at <a href="mailto:discuss@chatexchange.net">discuss@chatexchange.net</a></p>
+
+    <hr />
+    <p class="muted">© 2025 Chat Exchange Working Group · Licensed under CC-BY 4.0 / Apache 2.0</p>
     </div>
   </main>
 
@@ -92,7 +217,7 @@
       </div>
       <nav class="footer-nav">
         <a href="/rfc">Charter</a>
-        <a href="/rfc-01">RFC‑01</a>
+        <a href="/spec">Spec</a>
         <a href="/verify">Verify</a>
       </nav>
     </div>
