@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Verify Domain — ChatExchange</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.png" type="image/png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -13,11 +13,36 @@
       <a class="brand" href="/">
         <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
       </a>
-      <nav class="nav">
-        <a href="/rfc">RFC‑0</a>
+      
+      <!-- Mobile Menu Button -->
+      <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      
+      <!-- Navigation Menu -->
+      <nav class="nav" id="main-nav">
+        <a href="/">Home</a>
+        <a href="/rfc">Charter</a>
         <a href="/rfc-01">RFC‑01</a>
         <a href="/docs">Docs</a>
         <a class="active" href="/verify">Verify</a>
+        <a href="/login">Sign In</a>
+        <a class="btn btn-primary" href="/register">Get Started</a>
+      </nav>
+      
+      <!-- Mobile Navigation Overlay -->
+      <nav class="mobile-nav" id="mobile-nav">
+        <div class="mobile-nav-content">
+          <a href="/">Home</a>
+          <a href="/rfc">Charter</a>
+          <a href="/rfc-01">RFC‑01</a>
+          <a href="/docs">Docs</a>
+          <a class="active" href="/verify">Verify</a>
+          <a href="/login">Sign In</a>
+          <a class="btn btn-primary" href="/register">Get Started</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -99,7 +124,7 @@
         </a>
       </div>
       <nav class="footer-nav">
-        <a href="/rfc">RFC‑0</a>
+        <a href="/rfc">Charter</a>
         <a href="/rfc-01">RFC‑01</a>
         <a href="/docs">Docs</a>
       </nav>
@@ -125,6 +150,59 @@
         el.textContent='Verification initiated. Add one of the tokens and try again.';
       });
     })();
+    
+    // Mobile Navigation Toggle
+    document.addEventListener('DOMContentLoaded', function() {
+      const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+      const mobileNav = document.querySelector('.mobile-nav');
+      const body = document.body;
+      
+      if (mobileMenuToggle && mobileNav) {
+        mobileMenuToggle.addEventListener('click', function() {
+          const isExpanded = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
+          
+          mobileMenuToggle.setAttribute('aria-expanded', !isExpanded);
+          mobileNav.classList.toggle('active');
+          mobileMenuToggle.classList.toggle('active');
+          body.classList.toggle('nav-open');
+          
+          if (!isExpanded) {
+            const firstLink = mobileNav.querySelector('a');
+            if (firstLink) {
+              setTimeout(() => firstLink.focus(), 100);
+            }
+          }
+        });
+        
+        document.addEventListener('click', function(event) {
+          if (!mobileMenuToggle.contains(event.target) && 
+              !mobileNav.contains(event.target) && 
+              mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        document.addEventListener('keydown', function(event) {
+          if (event.key === 'Escape' && mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        window.addEventListener('resize', function() {
+          if (window.innerWidth >= 768 && mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        function closeMobileNav() {
+          mobileMenuToggle.setAttribute('aria-expanded', 'false');
+          mobileNav.classList.remove('active');
+          mobileMenuToggle.classList.remove('active');
+          body.classList.remove('nav-open');
+          mobileMenuToggle.focus();
+        }
+      }
+    });
   </script>
 </body>
 </html>

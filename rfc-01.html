@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ChatExchange RFC‑01 — CX1 Core: Data Model & Wire Formats</title>
   <meta name="description" content="Normative specification for CX1: TXT record format, well‑known JSON, validation, and client resolution behavior." />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.png" type="image/png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -14,11 +14,36 @@
       <a class="brand" href="/">
         <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
       </a>
-      <nav class="nav">
-        <a href="/rfc">RFC‑0</a>
+      
+      <!-- Mobile Menu Button -->
+      <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      
+      <!-- Navigation Menu -->
+      <nav class="nav" id="main-nav">
+        <a href="/">Home</a>
+        <a href="/rfc">Charter</a>
         <a class="active" href="/rfc-01">RFC‑01</a>
         <a href="/docs">Docs</a>
         <a href="/verify">Verify</a>
+        <a href="/login">Sign In</a>
+        <a class="btn btn-primary" href="/register">Get Started</a>
+      </nav>
+      
+      <!-- Mobile Navigation Overlay -->
+      <nav class="mobile-nav" id="mobile-nav">
+        <div class="mobile-nav-content">
+          <a href="/">Home</a>
+          <a href="/rfc">Charter</a>
+          <a class="active" href="/rfc-01">RFC‑01</a>
+          <a href="/docs">Docs</a>
+          <a href="/verify">Verify</a>
+          <a href="/login">Sign In</a>
+          <a class="btn btn-primary" href="/register">Get Started</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -170,7 +195,7 @@ _cx.hr.example.com. IN TXT "v=CX1; app=telegram; id=@yourbrand_hr; intent=hr; me
         </a>
       </div>
       <nav class="footer-nav">
-        <a href="/rfc">RFC‑0</a>
+        <a href="/rfc">Charter</a>
         <a href="/docs">Docs</a>
         <a href="/verify">Verify</a>
       </nav>

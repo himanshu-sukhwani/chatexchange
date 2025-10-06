@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ChatExchange RFC‑0 — CX Entry Charter</title>
+  <title>ChatExchange Charter — CX Entry Charter</title>
   <meta name="description" content="A draft specification for CX Entries: DNS-style records for official chat endpoints and intents." />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.png" type="image/png" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
@@ -14,65 +14,185 @@
       <a class="brand" href="/">
         <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
       </a>
-      <nav class="nav">
-        <a class="active" href="/rfc">RFC‑0</a>
+      
+      <!-- Mobile Menu Button -->
+      <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      
+      <!-- Navigation Menu -->
+      <nav class="nav" id="main-nav">
+        <a href="/">Home</a>
+        <a class="active" href="/rfc">Charter</a>
         <a href="/rfc-01">RFC‑01</a>
         <a href="/docs">Docs</a>
         <a href="/verify">Verify</a>
-        <a class="btn btn-primary" href="/verify#generator">Generate CX</a>
+        <a href="/login">Sign In</a>
+        <a class="btn btn-primary" href="/register">Get Started</a>
+      </nav>
+      
+      <!-- Mobile Navigation Overlay -->
+      <nav class="mobile-nav" id="mobile-nav">
+        <div class="mobile-nav-content">
+          <a href="/">Home</a>
+          <a class="active" href="/rfc">Charter</a>
+          <a href="/rfc-01">RFC‑01</a>
+          <a href="/docs">Docs</a>
+          <a href="/verify">Verify</a>
+          <a href="/login">Sign In</a>
+          <a class="btn btn-primary" href="/register">Get Started</a>
+        </div>
       </nav>
     </div>
   </header>
 
   <main class="section">
     <div class="prose">
-    <h1>RFC‑0: CX Entry Charter (Draft)</h1>
-    <p class="muted">Version 0.1 • Status: Draft for public review</p>
+    <h1>ChatExchange Charter (Draft)</h1>
+    
+    <div class="charter-meta">
+      <p><strong>Version:</strong> 0.1 • <strong>Status:</strong> Draft for Public Review • <strong>Date:</strong> 2025-10-06</p>
+      <p><strong>Editors:</strong> Chat Exchange Working Group • <strong>Contact:</strong> <a href="mailto:discuss@chatexchange.net">discuss@chatexchange.net</a></p>
+    </div>
 
-    <h2>1. Purpose</h2>
-    <p>Define a verifiable, interoperable way for a domain owner to publish official chat endpoints and <em>intents</em> discoverable by humans and agents.</p>
+    <h2>1. Mission</h2>
+    <p>Define an open, interoperable, and verifiable method for any internet domain to declare its official conversational endpoints — WhatsApp, RCS, Apple Business Chat, web chat, voice — in a way that can be discovered by humans, agents, and AI systems.</p>
+    
+    <p>The goal is to make <strong>chat identity</strong> as universal and trustworthy as web and email identity became through <code>A</code> and <code>MX</code> records.</p>
 
-    <h2>2. Record Types</h2>
-    <p><strong>TXT:</strong> The canonical record. One record per endpoint/intent.</p>
-<pre><code>_cx.&lt;domain&gt;. IN TXT "v=CX1; app=&lt;app&gt;; id=&lt;identifier&gt;; intent=&lt;intent&gt;[; meta=&lt;k:v,...&gt;]"
-</code></pre>
-
-    <h3>2.1 Fields</h3>
+    <h2>2. Scope</h2>
+    <p>This charter covers:</p>
     <ul>
-      <li><code>v</code> — spec version (e.g., <code>CX1</code>).</li>
-      <li><code>app</code> — messaging app id (e.g., <code>whatsapp</code>, <code>rcs</code>, <code>apple</code>, <code>telegram</code>).</li>
-      <li><code>id</code> — handle or URI (E.164 for WhatsApp, URN/URI for others).</li>
-      <li><code>intent</code> — <code>support</code> | <code>sales</code> | <code>info</code> | <code>hr</code> | <code>legal</code> | vendor‑defined.</li>
-      <li><code>meta</code> — optional k:v pairs (e.g., hours, locale, rate‑limits).</li>
+      <li>Definition and syntax of <strong>CX Records</strong> in DNS TXT form</li>
+      <li>Optional discovery via <code>/.well-known/cx.json</code></li>
+      <li>Verification and attestation process</li>
+      <li>Operation of public <strong>resolver APIs</strong> and <strong>trust logs</strong></li>
+      <li>Versioning, extensions, and compliance labeling ("CX Verified")</li>
     </ul>
 
-    <h2>3. Optional Gateway</h2>
-    <p>Domains MAY publish <code>cx.&lt;domain&gt;</code> A/AAAA/CNAME to a gateway that performs client‑side negotiation/redirect to the appropriate app.</p>
-
-    <h2>4. Verification</h2>
-    <p>Ownership is established via DNS, HTML tag, or file upload. Verified domains receive a signed attestation used by discovery APIs.</p>
-
-    <h2>5. Security Considerations</h2>
+    <h3>Out of Scope</h3>
     <ul>
-      <li>Records SHOULD be served with DNSSEC where available.</li>
-      <li>Agents MUST prefer verified attestations when initiating contact.</li>
-      <li>Phishing resistance increases when clients resolve from <code>_cx.</code> of the apex or relevant subdomain.</li>
+      <li>Message transport or encryption protocols</li>
+      <li>Proprietary platform verification logic</li>
+      <li>Commercial terms of messaging providers</li>
     </ul>
 
-    <h2>6. Examples</h2>
-<pre><code>_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"
-_cx.shop.example.com. IN TXT "v=CX1; app=rcs; id=rcs:example_shop; intent=sales; meta=hours:10-18,locale:en-IN"
-</code></pre>
+    <h2>3. Record Type Definition</h2>
+    <pre><code>_cx.&lt;domain&gt;. IN TXT "v=CX1; app=&lt;app&gt;; id=&lt;identifier&gt;; intent=&lt;intent&gt;[; meta=&lt;k:v,...&gt;]"</code></pre>
 
-    <h2>7. Roadmap</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Key</th>
+          <th>Meaning</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>v</code></td>
+          <td>Spec version (e.g., <code>CX1</code>)</td>
+        </tr>
+        <tr>
+          <td><code>app</code></td>
+          <td>Messaging network ID (<code>whatsapp</code>, <code>rcs</code>, <code>apple</code>, <code>telegram</code>, <code>web</code>, <code>voice</code>)</td>
+        </tr>
+        <tr>
+          <td><code>id</code></td>
+          <td>Endpoint handle (E.164 for WhatsApp, URI for others)</td>
+        </tr>
+        <tr>
+          <td><code>intent</code></td>
+          <td><code>support</code> | <code>sales</code> | <code>info</code> | <code>hr</code> | custom</td>
+        </tr>
+        <tr>
+          <td><code>meta</code></td>
+          <td>Optional key-value pairs (hours, locale, rate-limits)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Gateway Record (Optional)</h2>
+    <p>Domains <strong>MAY</strong> publish a gateway host record that redirects clients to the proper chat endpoint.</p>
+    
+    <pre><code>cx.&lt;domain&gt; A/AAAA/CNAME → gateway.chatexchange.net</code></pre>
+    
+    <p>This gateway performs client-side negotiation or HTTP redirect to the appropriate app.</p>
+
+    <h2>5. Verification & Attestation</h2>
     <ul>
-      <li>CX‑well‑known (<code>/.well-known/cx.json</code>)</li>
-      <li>Attestation transparency log</li>
-      <li>Client libraries and resolver APIs</li>
+      <li>Domain ownership established via DNS control</li>
+      <li>Verified records receive a signed JSON attestation served via resolver API</li>
+      <li>Attestations MAY be logged in a <strong>public transparency ledger</strong> for auditability</li>
+      <li>Resolver clients SHOULD prefer attested data when multiple sources exist</li>
     </ul>
+
+    <h2>6. Security Considerations</h2>
+    <ul>
+      <li>Domains SHOULD enable <strong>DNSSEC</strong> for integrity</li>
+      <li>Agents MUST validate signatures before initiating conversation</li>
+      <li>Phishing risk is reduced when clients resolve <code>_cx</code> records from apex or relevant subdomains only</li>
+      <li>Implementations MUST respect user privacy and not leak contact metadata</li>
+    </ul>
+
+    <h2>7. Examples</h2>
+    <pre><code>_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"
+_cx.shop.example.com. IN TXT "v=CX1; app=rcs; id=rcs:example_shop; intent=sales; meta=hours:10-18,locale:en-IN"</code></pre>
+
+    <h2>8. Roadmap</h2>
+    <ul>
+      <li>CX-well-known (/.well-known/cx.json) for HTTP discovery</li>
+      <li>Attestation Transparency Log publication</li>
+      <li>Reference Resolver API (GET /resolve?domain=)</li>
+      <li>Client Libraries (SDKs for Node, Python, Go)</li>
+      <li>Governance Transition to a neutral foundation</li>
+    </ul>
+
+    <h2>9. Governance & Change Process</h2>
+    <ul>
+      <li>Maintained by the Chat Exchange Working Group (CXWG)</li>
+      <li>New RFCs follow proposal → discussion → consensus → publication via github.com/chatexchange/spec</li>
+      <li>Versions use semantic numbering: CX1, CX1.1, CX2</li>
+      <li>Drafts remain open for 90 days before standardization</li>
+    </ul>
+
+    <h2>10. Intellectual Property & Licensing</h2>
+    <p>All text under CC-BY 4.0; reference implementations under Apache 2.0.<br>
+    Logos and marks "Chat Exchange" and "CX Verified" are owned by EdgeCX Pvt Ltd and may be licensed under fair-use guidelines.</p>
+
+    <h2>11. Participation</h2>
+    <p>Community contributions are welcome through:</p>
+    <ul>
+      <li>GitHub issues and pull requests</li>
+      <li>Mailing list: discuss@chatexchange.net</li>
+      <li>Working-group calls (quarterly)</li>
+    </ul>
+
+    <h2>12. Acknowledgments</h2>
+    <p>This draft draws inspiration from DNS, SPF, DKIM, and Let's Encrypt as open identity layers of the internet.<br>
+    Initial stewardship by EdgeCX Pvt Ltd (India).</p>
+
+    <h2>13. Document History</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Date</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0.1</td>
+          <td>2025-10-06</td>
+          <td>Initial public draft</td>
+        </tr>
+      </tbody>
+    </table>
 
     <hr />
-    <p>Contribute feedback: <a href="mailto:himanshu@edgecx.com">himanshu@edgecx.com</a></p>
+    <p class="muted">For questions or contributions, contact <a href="mailto:discuss@chatexchange.net">discuss@chatexchange.net</a> or visit <a href="https://github.com/chatexchange/spec">github.com/chatexchange/spec</a>.</p>
     </div>
   </main>
 
@@ -90,5 +210,61 @@ _cx.shop.example.com. IN TXT "v=CX1; app=rcs; id=rcs:example_shop; intent=sales;
       </nav>
     </div>
   </footer>
+  
+  <script src="/script.js"></script>
+  <script>
+    // Mobile Navigation Toggle
+    document.addEventListener('DOMContentLoaded', function() {
+      const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+      const mobileNav = document.querySelector('.mobile-nav');
+      const body = document.body;
+      
+      if (mobileMenuToggle && mobileNav) {
+        mobileMenuToggle.addEventListener('click', function() {
+          const isExpanded = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
+          
+          mobileMenuToggle.setAttribute('aria-expanded', !isExpanded);
+          mobileNav.classList.toggle('active');
+          mobileMenuToggle.classList.toggle('active');
+          body.classList.toggle('nav-open');
+          
+          if (!isExpanded) {
+            const firstLink = mobileNav.querySelector('a');
+            if (firstLink) {
+              setTimeout(() => firstLink.focus(), 100);
+            }
+          }
+        });
+        
+        document.addEventListener('click', function(event) {
+          if (!mobileMenuToggle.contains(event.target) && 
+              !mobileNav.contains(event.target) && 
+              mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        document.addEventListener('keydown', function(event) {
+          if (event.key === 'Escape' && mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        window.addEventListener('resize', function() {
+          if (window.innerWidth >= 768 && mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        function closeMobileNav() {
+          mobileMenuToggle.setAttribute('aria-expanded', 'false');
+          mobileNav.classList.remove('active');
+          mobileMenuToggle.classList.remove('active');
+          body.classList.remove('nav-open');
+          mobileMenuToggle.focus();
+        }
+      }
+    });
+  </script>
 </body>
 </html>

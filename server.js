@@ -800,7 +800,7 @@ app.listen(PORT, () => {
    • GET  /register            - Registration page
    • GET  /login               - Login page
    • GET  /verify-email-sent   - Email verification page
-   • GET  /rfc                 - RFC-0 specification
+   • GET  /rfc                 - Charter specification
    • GET  /rfc-01              - RFC-01 specification
    • GET  /docs                - Documentation
    • GET  /verify              - Domain verification

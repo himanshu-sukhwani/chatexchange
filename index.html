@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://chatexchange.net/" />
   <meta name="theme-color" content="#0ea5e9" />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.png" type="image/png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,7 +21,7 @@
     "@type": "Organization",
     "name": "ChatExchange",
     "url": "https://chatexchange.net",
-    "logo": "https://chatexchange.net/logo.svg",
+    "logo": "https://chatexchange.net/ChatExchangeLogo.png",
     "sameAs": ["https://x.com/chatexchange"],
     "description": "DNS-style, verifiable CX Entries for chat discovery across WhatsApp, RCS, iMessage, and more."
   }
@@ -36,13 +36,36 @@
       <a class="brand" href="/">
         <img src="/ChatExchangeLogo.png" alt="ChatExchange" />
       </a>
-      <nav class="nav">
-        <a href="/rfc">RFC‑0</a>
+      
+      <!-- Mobile Menu Button -->
+      <button class="mobile-menu-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+      
+      <!-- Navigation Menu -->
+      <nav class="nav" id="main-nav">
+        <a href="/">Home</a>
+        <a href="/rfc">Charter</a>
         <a href="/rfc-01">RFC‑01</a>
         <a href="/docs">Docs</a>
         <a href="/verify">Verify</a>
         <a href="/login">Sign In</a>
         <a class="btn btn-primary" href="/register">Get Started</a>
+      </nav>
+      
+      <!-- Mobile Navigation Overlay -->
+      <nav class="mobile-nav" id="mobile-nav">
+        <div class="mobile-nav-content">
+          <a href="/">Home</a>
+          <a href="/rfc">Charter</a>
+          <a href="/rfc-01">RFC‑01</a>
+          <a href="/docs">Docs</a>
+          <a href="/verify">Verify</a>
+          <a href="/login">Sign In</a>
+          <a class="btn btn-primary" href="/register">Get Started</a>
+        </div>
       </nav>
     </div>
   </header>
@@ -53,11 +76,11 @@
         <div class="hero container">
             <div class="hero-content">
                 <div class="hero-text fade-in-up">
-                <h1>The <span class="accent">CX Entry</span> for the Internet</h1>
-                <p class="lead">Publish a verifiable record of your official chat handles—<strong>WhatsApp</strong>, <strong>RCS</strong>, <strong>Apple Messages for Business</strong>, and more—so customers and AIs always reach the right channel.</p>
+                <h1>The <span class="accent">CX Entry</span> for the Internet</h1>                
+                <p class="lead">Publish a verifiable record of your official chat handles - <strong>WhatsApp</strong>, <strong>RCS</strong>, <strong>Apple Messages for Business</strong>, and more - so customers and AIs always reach the right channel.</p>
                 <div class="hero-actions">
-                    <a class="btn btn-primary" href="/register">Reserve your namespace</a>
-                    <a class="btn btn-secondary" href="/rfc">Read RFC‑0</a>
+                    <a class="btn btn-primary" href="/register">Add your business domain</a>
+                    <a class="btn btn-secondary" href="/rfc">Read Charter</a>
                 </div>
                 <div class="hero-badges">
                     <span class="badge">🔍 Discovery</span>
@@ -98,16 +121,82 @@ cx.example.com.   IN A    gateway.chatexchange.net/example.com</code></pre>
         </div>
     </section>
 
-    <section id="get-started" class="section">
+    <section class="section ai-section">
       <div class="container">
+        <div class="ai-content">
+          <h2 class="section-title">Be found on AI</h2>
+          <p class="section-description">
+            ChatExchange communicates with AI Assistants to provide your verified communication channels on demand. 
+            Add your business domain today and connect easily with the 100s of millions of users searching for answers on leading AI tools.
+          </p>
+          
+          <div class="ai-logos-grid">
+            <div class="ai-logo-item">
+              <div class="ai-logo">
+                <img src="/images/open-ai-logo.png" alt="OpenAI" />
+              </div>
+              <span class="ai-name">OpenAI</span>
+            </div>
+            
+            <div class="ai-logo-item">
+              <div class="ai-logo">
+                <img src="/images/Perplexity_AI_logo.svg.png" alt="Perplexity AI" />
+              </div>
+              <span class="ai-name">Perplexity AI</span>
+            </div>
+            
+            <div class="ai-logo-item">
+              <div class="ai-logo">
+                <img src="/images/Claude_AI_logo.svg" alt="Claude" />
+              </div>
+              <span class="ai-name">Claude</span>
+            </div>
+            
+            <div class="ai-logo-item">
+              <div class="ai-logo">
+                <img src="/images/Google_Gemini_logo.svg.png" alt="Gemini" />
+              </div>
+              <span class="ai-name">Gemini</span>
+            </div>
+            
+            <div class="ai-logo-item">
+              <div class="ai-logo">
+                <img src="/images/chatgpt.png" alt="ChatGPT" />
+              </div>
+              <span class="ai-name">ChatGPT</span>
+            </div>
+            
+            <div class="ai-logo-item">
+              <div class="ai-logo">
+                <img src="/images/cohere-logo-color-rgb-1.png" alt="Cohere" />
+              </div>
+              <span class="ai-name">Cohere</span>
+            </div>
+          </div>
+          
+        </div>
+      </div>
+      <div class="container">
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/register">Add your business domain</a>
+          <a class="btn btn-secondary" href="/rfc">Read Charter</a>
+        </div>
+      </div>
+    </section>
+
+      <section id="get-started" class="section">
+        <div class="container">
+          <div class="text-left" style="margin-bottom: var(--space-12);">
+            <h2 class="section-title">Setup CX entries in 15 minutes & stay visible on AI forever</h2>
+          </div>
         <div class="grid-2">
           <div class="card">
-            <h2>Publish your CX Entries</h2>
+            <h3>Publish your CX Entries</h3>
             <p>Use our generator to create standards‑compliant CX TXT records for each chat app and intent.</p>
-            <a class="btn btn-primary" href="/verify#generator">Generate CX record</a>
+            <a class="btn btn-primary" href="/register">Generate CX record</a>
           </div>
           <div class="card">
-            <h2>Verify your domain</h2>
+            <h3>Verify your domain</h3>
             <p>Instant verification using DNS, HTML tag, or file upload. Earn a verifiable badge for discovery APIs.</p>
             <a class="btn btn-secondary" href="/verify">Verify now</a>
           </div>
@@ -138,8 +227,43 @@ cx.example.com.   IN A    gateway.chatexchange.net/example.com</code></pre>
             <p>Publish WhatsApp, RCS, Apple Messages, Telegram, Line, or custom gateways under one verifiable namespace. Universal chat discovery.</p>
           </div>
         </div>
-      </div>
-    </section>
+        
+        <!-- Use Cases Grid -->
+        <div class="use-cases-grid">
+          <div class="card">
+            <h3>CX for Businesses</h3>
+            <h4>✅ Verify your chat identity once — be trusted everywhere.</h4>
+            <p class="card-subline">Publish your official chat channels and protect your customers from fakes.</p>
+            <p class="card-body">Add a single CX Entry for your domain and instantly make your WhatsApp, RCS, Apple, or web chat verifiable by anyone — search engines, AI assistants, and customers alike. Your verified page at cx.yourdomain.com becomes the one trusted source for all conversations.</p>
+            <a class="btn btn-primary" href="/register">Add Your Domain →</a>
+          </div>
+          
+          <div class="card">
+            <h3>CX for Aggregators</h3>
+            <h4>🔗 Standardize chat verification across every client.</h4>
+            <p class="card-subline">Simplify onboarding and compliance with domain-based authenticity.</p>
+            <p class="card-body">Integrate the CX Resolver to automatically fetch verified chat endpoints for your customers. No more spreadsheets or manual verification — one API call validates ownership and populates WhatsApp, RCS, and other channels instantly.</p>
+            <a class="btn btn-secondary" href="/docs">Integrate CX Verification →</a>
+          </div>
+          
+          <div class="card">
+            <h3>CX for AI Platforms</h3>
+            <h4>🤖 Give your AI a verified address book for the real world.</h4>
+            <p class="card-subline">Let agents and assistants message businesses safely and automatically.</p>
+            <p class="card-body">Use the Chat Exchange Resolver to find authentic chat endpoints for any domain. No scraping, no risk — just verified data that tells your AI exactly where and how to contact real businesses on WhatsApp, RCS, or Apple Chat.</p>
+            <a class="btn btn-secondary" href="/docs">Access Resolver API →</a>
+          </div>
+          
+          <div class="card">
+            <h3>CX for Developers</h3>
+            <h4>⚙️ Build apps that talk to verified businesses.</h4>
+            <p class="card-subline">A simple, open JSON API for trusted conversational endpoints.</p>
+            <p class="card-body">Query any domain with GET /resolve?domain= and get structured data with verified chat links. Perfect for CRM integrations, chatbots, security tools, or automation workflows. OpenAPI and SDKs to be available for Node, Python, Go, and more.</p>
+            <a class="btn btn-secondary" href="/docs">View API Docs →</a>
+          </div>
+        </div>
+        </div>
+      </section>
 
     <section class="marquee">
       <div class="marquee-track" aria-hidden="true">
@@ -158,7 +282,7 @@ cx.example.com.   IN A    gateway.chatexchange.net/example.com</code></pre>
         <p>© <span id="y"></span> ChatExchange. All rights reserved.</p>
       </div>
       <nav class="footer-nav">
-        <a href="/rfc">RFC‑0</a>
+        <a href="/rfc">Charter</a>
         <a href="/rfc-01">RFC‑01</a>
         <a href="/docs">Docs</a>
         <a href="/verify">Verify</a>
@@ -168,5 +292,72 @@ cx.example.com.   IN A    gateway.chatexchange.net/example.com</code></pre>
   </footer>
   <script src="/script.js"></script>
   <script>document.getElementById('y').textContent=new Date().getFullYear();</script>
+  <script>
+    // Mobile Navigation Toggle
+    document.addEventListener('DOMContentLoaded', function() {
+      const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+      const mobileNav = document.querySelector('.mobile-nav');
+      const hamburgerLines = document.querySelectorAll('.hamburger-line');
+      const body = document.body;
+      
+      if (mobileMenuToggle && mobileNav) {
+        mobileMenuToggle.addEventListener('click', function() {
+          const isExpanded = mobileMenuToggle.getAttribute('aria-expanded') === 'true';
+          
+          // Toggle aria-expanded
+          mobileMenuToggle.setAttribute('aria-expanded', !isExpanded);
+          
+          // Toggle mobile nav visibility
+          mobileNav.classList.toggle('active');
+          
+          // Toggle hamburger animation
+          mobileMenuToggle.classList.toggle('active');
+          
+          // Toggle body scroll lock
+          body.classList.toggle('nav-open');
+          
+          // Focus management
+          if (!isExpanded) {
+            // Opening menu - focus first link
+            const firstLink = mobileNav.querySelector('a');
+            if (firstLink) {
+              setTimeout(() => firstLink.focus(), 100);
+            }
+          }
+        });
+        
+        // Close mobile nav when clicking outside
+        document.addEventListener('click', function(event) {
+          if (!mobileMenuToggle.contains(event.target) && 
+              !mobileNav.contains(event.target) && 
+              mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        // Close mobile nav on escape key
+        document.addEventListener('keydown', function(event) {
+          if (event.key === 'Escape' && mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        // Close mobile nav when window is resized to desktop
+        window.addEventListener('resize', function() {
+          if (window.innerWidth >= 768 && mobileNav.classList.contains('active')) {
+            closeMobileNav();
+          }
+        });
+        
+        function closeMobileNav() {
+          mobileMenuToggle.setAttribute('aria-expanded', 'false');
+          mobileNav.classList.remove('active');
+          mobileMenuToggle.classList.remove('active');
+          body.classList.remove('nav-open');
+          mobileMenuToggle.focus();
+        }
+      }
+    });
+  </script>
 </body>
 </html>
