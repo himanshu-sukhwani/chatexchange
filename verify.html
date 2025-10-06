@@ -49,69 +49,99 @@
 
   <main class="section">
     <div class="container">
-    <section class="card" style="margin-bottom: 2rem;">
-      <h1>🔐 Verify your domain</h1>
-      <p>Choose one verification method below. After adding the token to your domain, click the Verify button.</p>
-      <div class="grid-3">
-        <div class="verify-method">
-          <h3>DNS TXT</h3>
-          <code id="dnsLabel">_cx.verify.example.com</code>
-          <code id="dnsValue">CX-VERIFY=abcd1234</code>
+    <!-- Domain Checker Section -->
+    <section class="card domain-checker-section">
+      <h1>🔍 Domain CX Checker</h1>
+      <p class="section-description">Enter a domain name to check for ChatExchange entries and verification status.</p>
+      
+      <div class="domain-input-section">
+        <div class="domain-input-group">
+          <input 
+            id="domain-input" 
+            class="input domain-input" 
+            placeholder="example.com" 
+            type="text"
+            autocomplete="off"
+          />
+          <button class="btn btn-primary check-button" id="check-domain-btn">
+            <span class="button-text">Check Domain</span>
+            <span class="loading-spinner" style="display: none;">⏳</span>
+          </button>
         </div>
-        <div class="verify-method">
-          <h3>HTML tag</h3>
-<pre><code>&lt;meta name="chatexchange-verify" content="abcd1234"&gt;</code></pre>
+        <p class="input-hint">Enter a domain name (e.g., example.com, shop.example.com)</p>
+      </div>
+
+      <!-- Results Section -->
+      <div id="results-section" class="results-section" style="display: none;">
+        <div class="results-header">
+          <h2 id="results-title">Domain Analysis Results</h2>
+          <div id="verification-status" class="verification-badge"></div>
         </div>
-        <div class="verify-method">
-          <h3>File upload</h3>
-          <code>/.well-known/chatexchange-verify.txt</code>
-          <code>abcd1234</code>
+        
+        <div id="results-content" class="results-content">
+          <!-- Results will be populated here -->
         </div>
       </div>
-      <div class="row">
-        <input id="domain" class="input" placeholder="yourdomain.com" />
-        <button class="btn btn-primary" id="btn-verify">Verify Domain</button>
+
+      <!-- Error Section -->
+      <div id="error-section" class="error-section" style="display: none;">
+        <div class="error-content">
+          <h3>⚠️ Error</h3>
+          <p id="error-message"></p>
+        </div>
       </div>
-      <p id="verifyResult" class="muted"></p>
     </section>
 
-    <section id="generator" class="card">
+    <!-- CX Entry Generator Section -->
+    <section class="card generator-section">
       <h2>⚙️ CX Record Generator</h2>
-      <p style="color: var(--muted); margin-bottom: 1.5rem;">Create standards-compliant CX TXT records for your chat endpoints.</p>
-      <div class="grid-4">
-        <div class="form-group">
-          <label>Domain</label>
-          <input id="g-domain" class="input" placeholder="yourdomain.com" />
+      <p class="section-description">Create standards-compliant CX TXT records for your chat endpoints.</p>
+      
+      <div class="generator-form">
+        <div class="grid-4">
+          <div class="form-group">
+            <label for="g-domain">Domain</label>
+            <input id="g-domain" class="input" placeholder="yourdomain.com" />
+          </div>
+          <div class="form-group">
+            <label for="g-app">App</label>
+            <select id="g-app" class="input">
+              <option value="whatsapp">WhatsApp</option>
+              <option value="rcs">RCS</option>
+              <option value="apple">Apple Business Chat</option>
+              <option value="telegram">Telegram</option>
+              <option value="line">Line</option>
+              <option value="viber">Viber</option>
+              <option value="wechat">WeChat</option>
+              <option value="signal">Signal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="g-id">Identifier</label>
+            <input id="g-id" class="input" placeholder="+14155550101 or rcs:handle" />
+          </div>
+          <div class="form-group">
+            <label for="g-intent">Intent</label>
+            <select id="g-intent" class="input">
+              <option value="support">Support</option>
+              <option value="sales">Sales</option>
+              <option value="info">Information</option>
+              <option value="hr">Human Resources</option>
+              <option value="legal">Legal</option>
+            </select>
+          </div>
         </div>
-        <div class="form-group">
-          <label>App</label>
-          <select id="g-app" class="input">
-            <option value="whatsapp">whatsapp</option>
-            <option value="rcs">rcs</option>
-            <option value="apple">apple</option>
-            <option value="telegram">telegram</option>
-          </select>
+        
+        <div class="generator-actions">
+          <button class="btn btn-secondary" id="btn-generate">Generate TXT Record</button>
+          <button class="btn btn-ghost" id="btn-copy">Copy to Clipboard</button>
         </div>
-        <div class="form-group">
-          <label>Identifier</label>
-          <input id="g-id" class="input" placeholder="+14155550101 or rcs:handle" />
-        </div>
-        <div class="form-group">
-          <label>Intent</label>
-          <select id="g-intent" class="input">
-            <option>support</option>
-            <option>sales</option>
-            <option>info</option>
-            <option>hr</option>
-          </select>
+        
+        <div class="generator-output">
+          <pre id="g-output"><code>_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"</code></pre>
+          <p class="output-hint">Add this TXT record under <code>_cx.&lt;domain&gt;</code>. DNS propagation may take a few minutes.</p>
         </div>
       </div>
-      <div class="row">
-        <button class="btn btn-secondary" id="btn-generate">Generate TXT</button>
-        <button class="btn btn-ghost" id="btn-copy">Copy</button>
-      </div>
-<pre id="g-output"><code>_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"</code></pre>
-      <p class="muted">Add this TXT under <code>_cx.&lt;domain&gt;</code>. Propagation may take a few minutes.</p>
     </section>
     </div>
   </main>
@@ -133,23 +163,282 @@
 
   <script src="/script.js"></script>
   <script>
-    (function(){
-      const $ = (s)=>document.querySelector(s);
-      const out = $('#g-output code');
-      function render(){
-        const d=$('#g-domain').value||'example.com',a=$('#g-app').value||'whatsapp',id=$('#g-id').value||'+14155550101',it=$('#g-intent').value||'support';
-        out.textContent=`_cx.${d}. IN TXT "v=CX1; app=${a}; id=${id}; intent=${it}"`;
+    // Domain Checker Functionality
+    class DomainChecker {
+      constructor() {
+        this.init();
       }
-      ['#g-domain','#g-app','#g-id','#g-intent'].forEach(s=>document.querySelector(s).addEventListener('input',render));
-      $('#btn-generate').addEventListener('click',render);
-      $('#btn-copy').addEventListener('click',()=>{navigator.clipboard.writeText(out.textContent)});
-      $('#btn-verify').addEventListener('click',()=>{
-        const d=$('#domain').value.trim();
-        const el=$('#verifyResult');
-        if(!d){el.textContent='Enter a domain to verify.'; return;}
-        el.textContent='Verification initiated. Add one of the tokens and try again.';
-      });
-    })();
+
+      init() {
+        const checkBtn = document.getElementById('check-domain-btn');
+        const domainInput = document.getElementById('domain-input');
+        
+        checkBtn.addEventListener('click', () => this.checkDomain());
+        domainInput.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            this.checkDomain();
+          }
+        });
+      }
+
+      async checkDomain() {
+        const domain = document.getElementById('domain-input').value.trim();
+        const checkBtn = document.getElementById('check-domain-btn');
+        const buttonText = checkBtn.querySelector('.button-text');
+        const loadingSpinner = checkBtn.querySelector('.loading-spinner');
+        const resultsSection = document.getElementById('results-section');
+        const errorSection = document.getElementById('error-section');
+
+        if (!domain) {
+          this.showError('Please enter a domain name');
+          return;
+        }
+
+        // Validate domain format
+        if (!this.isValidDomain(domain)) {
+          this.showError('Please enter a valid domain name (e.g., example.com)');
+          return;
+        }
+
+        // Show loading state
+        this.setLoadingState(true);
+        this.hideResults();
+        this.hideError();
+
+        try {
+          // Simulate API call (replace with actual resolver API)
+          const result = await this.simulateDomainCheck(domain);
+          this.showResults(result);
+        } catch (error) {
+          this.showError(`Failed to check domain: ${error.message}`);
+        } finally {
+          this.setLoadingState(false);
+        }
+      }
+
+      setLoadingState(loading) {
+        const checkBtn = document.getElementById('check-domain-btn');
+        const buttonText = checkBtn.querySelector('.button-text');
+        const loadingSpinner = checkBtn.querySelector('.loading-spinner');
+
+        if (loading) {
+          checkBtn.disabled = true;
+          buttonText.style.display = 'none';
+          loadingSpinner.style.display = 'inline';
+        } else {
+          checkBtn.disabled = false;
+          buttonText.style.display = 'inline';
+          loadingSpinner.style.display = 'none';
+        }
+      }
+
+      isValidDomain(domain) {
+        const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.([a-zA-Z]{2,}|[a-zA-Z]{2,}\.[a-zA-Z]{2,})$/;
+        return domainRegex.test(domain);
+      }
+
+      async simulateDomainCheck(domain) {
+        // Simulate API delay
+        await new Promise(resolve => setTimeout(resolve, 1500));
+
+        // Mock results based on domain
+        const mockResults = {
+          'example.com': {
+            domain: 'example.com',
+            verified: true,
+            entries: [
+              {
+                app: 'whatsapp',
+                id: '+14155550101',
+                intent: 'support',
+                meta: { locale: 'en-US' }
+              },
+              {
+                app: 'rcs',
+                id: 'rcs:example_support',
+                intent: 'sales',
+                meta: { hours: '9-17' }
+              }
+            ],
+            lastChecked: new Date().toISOString(),
+            dnsRecords: [
+              '_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"',
+              '_cx.example.com. IN TXT "v=CX1; app=rcs; id=rcs:example_support; intent=sales; meta=hours:9-17"'
+            ]
+          }
+        };
+
+        if (mockResults[domain]) {
+          return mockResults[domain];
+        } else {
+          // Simulate no records found
+          return {
+            domain: domain,
+            verified: false,
+            entries: [],
+            lastChecked: new Date().toISOString(),
+            dnsRecords: []
+          };
+        }
+      }
+
+      showResults(result) {
+        const resultsSection = document.getElementById('results-section');
+        const resultsTitle = document.getElementById('results-title');
+        const verificationStatus = document.getElementById('verification-status');
+        const resultsContent = document.getElementById('results-content');
+
+        resultsTitle.textContent = `Results for ${result.domain}`;
+        
+        // Set verification badge
+        if (result.verified) {
+          verificationStatus.innerHTML = '<span class="badge badge-success">✅ CX Verified</span>';
+        } else {
+          verificationStatus.innerHTML = '<span class="badge badge-warning">⚠️ Not Verified</span>';
+        }
+
+        // Build results content
+        let content = '';
+
+        if (result.entries.length > 0) {
+          content += `
+            <div class="results-summary">
+              <h3>📋 Found ${result.entries.length} CX Entries</h3>
+              <p>Last checked: ${new Date(result.lastChecked).toLocaleString()}</p>
+            </div>
+          `;
+
+          content += '<div class="entries-grid">';
+          result.entries.forEach(entry => {
+            const deepLink = this.generateDeepLink(entry.app, entry.id);
+            content += `
+              <div class="entry-card">
+                <div class="entry-header">
+                  <h4>${this.getAppDisplayName(entry.app)}</h4>
+                  <span class="intent-badge">${entry.intent}</span>
+                </div>
+                <div class="entry-details">
+                  <p><strong>ID:</strong> <code>${entry.id}</code></p>
+                  ${entry.meta ? `<p><strong>Meta:</strong> ${JSON.stringify(entry.meta)}</p>` : ''}
+                  ${deepLink ? `<a href="${deepLink}" target="_blank" class="btn btn-sm btn-secondary">Open Chat</a>` : ''}
+                </div>
+              </div>
+            `;
+          });
+          content += '</div>';
+
+          if (result.dnsRecords.length > 0) {
+            content += `
+              <div class="dns-records">
+                <h3>🔧 DNS Records</h3>
+                <div class="dns-list">
+                  ${result.dnsRecords.map(record => `<pre class="dns-record"><code>${record}</code></pre>`).join('')}
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          content = `
+            <div class="no-entries">
+              <h3>📭 No CX Entries Found</h3>
+              <p>No ChatExchange entries were found for <strong>${result.domain}</strong>.</p>
+              <p>Use the generator below to create CX records for this domain.</p>
+            </div>
+          `;
+        }
+
+        resultsContent.innerHTML = content;
+        resultsSection.style.display = 'block';
+      }
+
+      generateDeepLink(app, id) {
+        const deepLinks = {
+          whatsapp: `https://wa.me/${id.replace('+', '')}`,
+          rcs: `rcs:${id}`,
+          apple: `abm:${id}`,
+          telegram: `https://t.me/${id.replace('@', '')}`,
+          line: `https://line.me/ti/p/${id}`,
+          viber: `viber://chat?number=${id}`,
+          wechat: `weixin://dl/chat?${id}`,
+          signal: `signal://send?recipient=${id}`
+        };
+        return deepLinks[app] || null;
+      }
+
+      getAppDisplayName(app) {
+        const appNames = {
+          whatsapp: 'WhatsApp',
+          rcs: 'RCS',
+          apple: 'Apple Business Chat',
+          telegram: 'Telegram',
+          line: 'Line',
+          viber: 'Viber',
+          wechat: 'WeChat',
+          signal: 'Signal'
+        };
+        return appNames[app] || app;
+      }
+
+      showError(message) {
+        const errorSection = document.getElementById('error-section');
+        const errorMessage = document.getElementById('error-message');
+        
+        errorMessage.textContent = message;
+        errorSection.style.display = 'block';
+      }
+
+      hideError() {
+        const errorSection = document.getElementById('error-section');
+        errorSection.style.display = 'none';
+      }
+
+      hideResults() {
+        const resultsSection = document.getElementById('results-section');
+        resultsSection.style.display = 'none';
+      }
+    }
+
+    // Generator Functionality
+    class RecordGenerator {
+      constructor() {
+        this.init();
+      }
+
+      init() {
+        const $ = (s) => document.querySelector(s);
+        const out = $('#g-output code');
+        
+        const render = () => {
+          const d = $('#g-domain').value || 'example.com';
+          const a = $('#g-app').value || 'whatsapp';
+          const id = $('#g-id').value || '+14155550101';
+          const it = $('#g-intent').value || 'support';
+          out.textContent = `_cx.${d}. IN TXT "v=CX1; app=${a}; id=${id}; intent=${it}"`;
+        };
+
+        ['#g-domain', '#g-app', '#g-id', '#g-intent'].forEach(s => {
+          document.querySelector(s).addEventListener('input', render);
+        });
+        
+        $('#btn-generate').addEventListener('click', render);
+        $('#btn-copy').addEventListener('click', () => {
+          navigator.clipboard.writeText(out.textContent);
+          // Show feedback
+          const btn = $('#btn-copy');
+          const originalText = btn.textContent;
+          btn.textContent = 'Copied!';
+          setTimeout(() => {
+            btn.textContent = originalText;
+          }, 2000);
+        });
+      }
+    }
+
+    // Initialize when DOM is loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      new DomainChecker();
+      new RecordGenerator();
+    });
     
     // Mobile Navigation Toggle
     document.addEventListener('DOMContentLoaded', function() {

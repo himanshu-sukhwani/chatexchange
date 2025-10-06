@@ -1357,6 +1357,283 @@ body.nav-open {
   }
 }
 
+/* Domain Checker Styles */
+.domain-checker-section {
+  margin-bottom: var(--space-8);
+}
+
+.section-description {
+  color: var(--text-secondary);
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+}
+
+.domain-input-section {
+  margin-bottom: var(--space-6);
+}
+
+.domain-input-group {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.domain-input {
+  flex: 1;
+  font-size: var(--font-size-lg);
+  padding: var(--space-4);
+}
+
+.check-button {
+  min-width: 140px;
+  position: relative;
+}
+
+.check-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.loading-spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.input-hint {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  margin: 0;
+}
+
+/* Results Section */
+.results-section {
+  margin-top: var(--space-8);
+  padding: var(--space-6);
+  background: var(--background-secondary);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-light);
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.results-header h2 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.verification-badge {
+  flex-shrink: 0;
+}
+
+.results-summary {
+  margin-bottom: var(--space-6);
+}
+
+.results-summary h3 {
+  margin: 0 0 var(--space-2) 0;
+  color: var(--text-primary);
+}
+
+.results-summary p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+/* Entries Grid */
+.entries-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.entry-card {
+  background: white;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  transition: all 0.2s ease;
+}
+
+.entry-card:hover {
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.entry-header h4 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-lg);
+}
+
+.intent-badge {
+  background: var(--primary);
+  color: white;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.entry-details p {
+  margin: var(--space-2) 0;
+  font-size: var(--font-size-sm);
+}
+
+.entry-details code {
+  background: var(--background-secondary);
+  color: var(--primary);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 0.875em;
+}
+
+.btn-sm {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-2);
+}
+
+/* DNS Records */
+.dns-records {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-light);
+}
+
+.dns-records h3 {
+  margin: 0 0 var(--space-3) 0;
+  color: var(--text-primary);
+}
+
+.dns-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dns-record {
+  background: var(--background-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  overflow-x: auto;
+}
+
+.dns-record code {
+  background: none;
+  color: var(--text-primary);
+  padding: 0;
+  border: none;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+/* No Entries State */
+.no-entries {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+}
+
+.no-entries h3 {
+  margin: 0 0 var(--space-3) 0;
+  color: var(--text-primary);
+}
+
+.no-entries p {
+  margin: var(--space-2) 0;
+  color: var(--text-secondary);
+}
+
+/* Error Section */
+.error-section {
+  margin-top: var(--space-6);
+}
+
+.error-content {
+  background: var(--danger-light);
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.error-content h3 {
+  margin: 0 0 var(--space-2) 0;
+  color: var(--danger);
+}
+
+.error-content p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* Generator Section Enhancements */
+.generator-section {
+  margin-top: var(--space-8);
+}
+
+.generator-form {
+  margin-top: var(--space-4);
+}
+
+.generator-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-6) 0;
+}
+
+.generator-output {
+  background: var(--background-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.generator-output pre {
+  margin: 0 0 var(--space-2) 0;
+  font-size: var(--font-size-sm);
+  overflow-x: auto;
+}
+
+.generator-output code {
+  background: none;
+  color: var(--text-primary);
+  padding: 0;
+  border: none;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+.output-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 0 var(--space-4);
@@ -1486,6 +1763,36 @@ body.nav-open {
   .prose table code {
     font-size: 0.75em;
     padding: var(--space-1);
+  }
+  
+  /* Domain Checker Mobile Styles */
+  .domain-input-group {
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  
+  .check-button {
+    min-width: auto;
+    width: 100%;
+  }
+  
+  .results-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+  
+  .entries-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+  
+  .generator-actions {
+    flex-direction: column;
+  }
+  
+  .generator-actions .btn {
+    width: 100%;
   }
 }
 
