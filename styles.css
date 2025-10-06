@@ -1634,6 +1634,36 @@ body.nav-open {
   font-size: var(--font-size-sm);
 }
 
+/* Validation Error Styles */
+.validation-error {
+  color: var(--danger);
+  font-size: var(--font-size-sm);
+  margin-top: var(--space-1);
+  display: block;
+}
+
+.form-group input:invalid,
+.form-group select:invalid {
+  border-color: var(--danger);
+}
+
+.form-group input:valid,
+.form-group select:valid {
+  border-color: var(--success);
+}
+
+/* Copy Button States */
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background: var(--text-muted);
+}
+
+.btn:disabled:hover {
+  background: var(--text-muted);
+  transform: none;
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 0 var(--space-4);

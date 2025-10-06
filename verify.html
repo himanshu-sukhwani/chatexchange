@@ -107,13 +107,15 @@
             <label for="g-app">App</label>
             <select id="g-app" class="input">
               <option value="whatsapp">WhatsApp</option>
+              <option value="signal">Signal</option>
+              <option value="telegram">Telegram</option>
               <option value="rcs">RCS</option>
               <option value="apple">Apple Business Chat</option>
-              <option value="telegram">Telegram</option>
-              <option value="line">Line</option>
               <option value="viber">Viber</option>
+              <option value="line">Line</option>
               <option value="wechat">WeChat</option>
-              <option value="signal">Signal</option>
+              <option value="web">Web Chat</option>
+              <option value="voice">Voice</option>
             </select>
           </div>
           <div class="form-group">
@@ -401,36 +403,229 @@
     // Generator Functionality
     class RecordGenerator {
       constructor() {
+        this.validationRules = {
+          whatsapp: /^\+[1-9]\d{6,14}$/,
+          signal: /^\+[1-9]\d{6,14}$/,
+          telegram: /^@[A-Za-z0-9_]{3,32}$/,
+          rcs: /^(rcs:)?[A-Za-z0-9_\-]+$/,
+          apple: /^(abm:)?[A-Za-z0-9_\-]+$/,
+          viber: /^(viber:\/\/public\?id=)?[A-Za-z0-9_\-]+$/,
+          line: /^(@[A-Za-z0-9_]+|line:\/\/ti\/p\/@[A-Za-z0-9_]+)$/,
+          wechat: /^(wechat:)?[A-Za-z0-9_\-]+$/,
+          web: /^https:\/\/[\w.-]+(\/[\w.-]*)*$/,
+          voice: /^tel:\+[1-9]\d{6,14}$/
+        };
+
+        this.exampleIdentifiers = {
+          whatsapp: '+14155550101',
+          signal: '+14155550101',
+          telegram: '@yourbrand',
+          rcs: 'rcs:brandname',
+          apple: 'abm:yourbrand',
+          viber: 'viber://public?id=yourviberid',
+          line: '@yourlineid',
+          wechat: 'wechat:yourbrand',
+          web: 'https://chat.yourdomain.com',
+          voice: 'tel:+14155550101'
+        };
+
         this.init();
       }
 
       init() {
         const $ = (s) => document.querySelector(s);
         const out = $('#g-output code');
+        const domainInput = $('#g-domain');
+        const appSelect = $('#g-app');
+        const idInput = $('#g-id');
+        const intentSelect = $('#g-intent');
         
-        const render = () => {
-          const d = $('#g-domain').value || 'example.com';
-          const a = $('#g-app').value || 'whatsapp';
-          const id = $('#g-id').value || '+14155550101';
-          const it = $('#g-intent').value || 'support';
-          out.textContent = `_cx.${d}. IN TXT "v=CX1; app=${a}; id=${id}; intent=${it}"`;
-        };
+        // Auto-update placeholder when app changes
+        appSelect.addEventListener('change', () => {
+          const app = appSelect.value;
+          idInput.placeholder = this.exampleIdentifiers[app] || 'Enter identifier';
+          this.validateAndRender();
+        });
 
-        ['#g-domain', '#g-app', '#g-id', '#g-intent'].forEach(s => {
-          document.querySelector(s).addEventListener('input', render);
+        // Real-time validation and rendering
+        [domainInput, appSelect, idInput, intentSelect].forEach(element => {
+          element.addEventListener('input', () => this.validateAndRender());
+          element.addEventListener('change', () => this.validateAndRender());
         });
         
-        $('#btn-generate').addEventListener('click', render);
-        $('#btn-copy').addEventListener('click', () => {
-          navigator.clipboard.writeText(out.textContent);
-          // Show feedback
-          const btn = $('#btn-copy');
-          const originalText = btn.textContent;
-          btn.textContent = 'Copied!';
-          setTimeout(() => {
-            btn.textContent = originalText;
-          }, 2000);
+        $('#btn-generate').addEventListener('click', () => this.validateAndRender());
+        $('#btn-copy').addEventListener('click', () => this.copyToClipboard());
+
+        // Initial render
+        this.validateAndRender();
+      }
+
+      validateDomain(domain) {
+        const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.([a-zA-Z]{2,}|[a-zA-Z]{2,}\.[a-zA-Z]{2,})$/;
+        return domainRegex.test(domain);
+      }
+
+      validateIdentifier(app, identifier) {
+        if (!identifier) return false;
+        const rule = this.validationRules[app];
+        return rule ? rule.test(identifier) : true;
+      }
+
+      validateIntent(intent) {
+        const intentRegex = /^[a-z0-9]+(-[a-z0-9]+)*$|^x-[a-z0-9]+(-[a-z0-9]+)*$/;
+        return intentRegex.test(intent);
+      }
+
+      getValidationError(app, identifier) {
+        if (!identifier) return 'Identifier is required';
+        
+        const rule = this.validationRules[app];
+        if (!rule) return null;
+        
+        if (!rule.test(identifier)) {
+          const examples = {
+            whatsapp: 'E.164 format (e.g., +14155550101)',
+            signal: 'E.164 format (e.g., +14155550101)',
+            telegram: '@username (3-32 chars, alphanumeric + underscore)',
+            rcs: 'rcs:brandname or plain handle',
+            apple: 'abm:brandname or plain handle',
+            viber: 'viber://public?id=yourviberid',
+            line: '@yourlineid or line://ti/p/@yourlineid',
+            wechat: 'wechat:yourbrand or wxid_xxxxx',
+            web: 'Valid HTTPS URL',
+            voice: 'tel:+14155550101'
+          };
+          return `Invalid format. Expected: ${examples[app]}`;
+        }
+        
+        return null;
+      }
+
+      validateAndRender() {
+        const $ = (s) => document.querySelector(s);
+        const domain = $('#g-domain').value.trim();
+        const app = $('#g-app').value;
+        const identifier = $('#g-id').value.trim();
+        const intent = $('#g-intent').value;
+
+        // Clear previous errors
+        this.clearValidationErrors();
+
+        // Validate inputs
+        const domainValid = this.validateDomain(domain);
+        const identifierValid = this.validateIdentifier(app, identifier);
+        const intentValid = this.validateIntent(intent);
+
+        // Show validation errors
+        if (domain && !domainValid) {
+          this.showValidationError('g-domain', 'Invalid domain format');
+        }
+        
+        if (identifier && !identifierValid) {
+          const errorMsg = this.getValidationError(app, identifier);
+          this.showValidationError('g-id', errorMsg);
+        }
+
+        if (intent && !intentValid) {
+          this.showValidationError('g-intent', 'Invalid intent format (lowercase alphanumeric or x-*)');
+        }
+
+        // Generate record if all inputs are valid
+        if (domainValid && identifierValid && intentValid && domain && identifier && intent) {
+          this.generateRecord(domain, app, identifier, intent);
+        } else {
+          this.showDefaultOutput();
+        }
+      }
+
+      generateRecord(domain, app, identifier, intent) {
+        const $ = (s) => document.querySelector(s);
+        const out = $('#g-output code');
+        
+        // Format the TXT record
+        const record = `_cx.${domain}. IN TXT "v=CX1; app=${app}; id=${identifier}; intent=${intent}"`;
+        out.textContent = record;
+        
+        // Update copy button state
+        const copyBtn = $('#btn-copy');
+        copyBtn.disabled = false;
+        copyBtn.textContent = 'Copy to Clipboard';
+      }
+
+      showDefaultOutput() {
+        const $ = (s) => document.querySelector(s);
+        const out = $('#g-output code');
+        const copyBtn = $('#btn-copy');
+        
+        out.textContent = '_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"';
+        copyBtn.disabled = true;
+        copyBtn.textContent = 'Fill all fields to copy';
+      }
+
+      showValidationError(fieldId, message) {
+        const field = document.getElementById(fieldId);
+        const existingError = field.parentNode.querySelector('.validation-error');
+        
+        if (existingError) {
+          existingError.remove();
+        }
+        
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'validation-error';
+        errorDiv.textContent = message;
+        errorDiv.style.color = 'var(--danger)';
+        errorDiv.style.fontSize = 'var(--font-size-sm)';
+        errorDiv.style.marginTop = 'var(--space-1)';
+        
+        field.parentNode.appendChild(errorDiv);
+        field.style.borderColor = 'var(--danger)';
+      }
+
+      clearValidationErrors() {
+        const errors = document.querySelectorAll('.validation-error');
+        errors.forEach(error => error.remove());
+        
+        const fields = document.querySelectorAll('#g-domain, #g-id, #g-intent');
+        fields.forEach(field => {
+          field.style.borderColor = '';
         });
+      }
+
+      async copyToClipboard() {
+        const $ = (s) => document.querySelector(s);
+        const out = $('#g-output code');
+        const copyBtn = $('#btn-copy');
+        
+        if (copyBtn.disabled) return;
+        
+        try {
+          await navigator.clipboard.writeText(out.textContent);
+          const originalText = copyBtn.textContent;
+          copyBtn.textContent = 'Copied! ✓';
+          copyBtn.style.background = 'var(--success)';
+          
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+            copyBtn.style.background = '';
+          }, 2000);
+        } catch (err) {
+          // Fallback for older browsers
+          const textArea = document.createElement('textarea');
+          textArea.value = out.textContent;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          
+          const originalText = copyBtn.textContent;
+          copyBtn.textContent = 'Copied! ✓';
+          copyBtn.style.background = 'var(--success)';
+          
+          setTimeout(() => {
+            copyBtn.textContent = originalText;
+            copyBtn.style.background = '';
+          }, 2000);
+        }
       }
     }
 
