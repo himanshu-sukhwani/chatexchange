@@ -97,6 +97,9 @@
           <button class="btn btn-secondary" id="view-attestation-btn">
             🔐 View Attestation
           </button>
+          <button class="btn btn-ghost" id="refresh-attestation-btn">
+            🔄 Refresh Attestation
+          </button>
         </div>
       </div>
     </section>
@@ -711,11 +714,13 @@
 
       init() {
         const viewBtn = document.getElementById('view-attestation-btn');
+        const refreshBtn = document.getElementById('refresh-attestation-btn');
         const modal = document.getElementById('attestation-modal');
         const closeBtn = document.getElementById('attestation-modal-close');
         const overlay = document.getElementById('attestation-modal-overlay');
 
         viewBtn.addEventListener('click', () => this.showModal());
+        refreshBtn.addEventListener('click', () => this.refreshAttestation());
         closeBtn.addEventListener('click', () => this.hideModal());
         overlay.addEventListener('click', () => this.hideModal());
 
@@ -790,6 +795,62 @@
           `;
           loading.style.display = 'none';
           content.style.display = 'block';
+        }
+      }
+
+      async refreshAttestation() {
+        const refreshBtn = document.getElementById('refresh-attestation-btn');
+        const attestationSection = document.getElementById('attestation-section');
+        const domain = attestationSection.dataset.domain;
+
+        // Show loading state
+        const originalText = refreshBtn.textContent;
+        refreshBtn.textContent = '🔄 Refreshing...';
+        refreshBtn.disabled = true;
+
+        try {
+          const response = await fetch(`/api/attestation/${encodeURIComponent(domain)}/regenerate`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+
+          const result = await response.json();
+          
+          if (result.success) {
+            // Show success feedback
+            refreshBtn.textContent = '✅ Refreshed!';
+            refreshBtn.style.background = 'var(--success)';
+            
+            // Reset button after 2 seconds
+            setTimeout(() => {
+              refreshBtn.textContent = originalText;
+              refreshBtn.style.background = '';
+            }, 2000);
+
+            console.log('✅ Attestation refreshed successfully');
+          } else {
+            throw new Error(result.error || 'Failed to refresh attestation');
+          }
+        } catch (error) {
+          console.error('Error refreshing attestation:', error);
+          
+          // Show error feedback
+          refreshBtn.textContent = '❌ Failed';
+          refreshBtn.style.background = 'var(--danger)';
+          
+          // Reset button after 3 seconds
+          setTimeout(() => {
+            refreshBtn.textContent = originalText;
+            refreshBtn.style.background = '';
+          }, 3000);
+        } finally {
+          refreshBtn.disabled = false;
         }
       }
 

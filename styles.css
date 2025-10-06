@@ -1672,7 +1672,10 @@ body.nav-open {
 }
 
 .attestation-actions {
-  text-align: center;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 /* Attestation Modal Styles */
@@ -2004,6 +2007,17 @@ body.nav-open {
   
   .generator-actions .btn {
     width: 100%;
+  }
+  
+  /* Attestation Actions Mobile Styles */
+  .attestation-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .attestation-actions .btn {
+    width: 100%;
+    max-width: 280px;
   }
   
   /* Attestation Modal Mobile Styles */

@@ -193,19 +193,31 @@ function parseMeta(metaString) {
   return meta;
 }
 
-// Attestation endpoint
+// Attestation endpoint with automatic regeneration
 app.get('/api/attestation/:domain', async (req, res) => {
   const { domain } = req.params;
   
   try {
-    const fs = require('fs').promises;
-    const path = require('path');
-    const attestationPath = path.join(__dirname, 'public', 'registry', `${domain}.json`);
+    // First, try to generate a fresh attestation
+    const CXAttestationGenerator = require('./attest.js');
+    const generator = new CXAttestationGenerator();
     
-    const attestationData = await fs.readFile(attestationPath, 'utf8');
-    const attestation = JSON.parse(attestationData);
+    console.log(`🔄 Auto-regenerating attestation for: ${domain}`);
+    const freshAttestation = await generator.generateAttestation(domain);
     
-    res.json(attestation);
+    if (freshAttestation) {
+      res.json(freshAttestation);
+    } else {
+      // If no fresh attestation, try to read existing one
+      const fs = require('fs').promises;
+      const path = require('path');
+      const attestationPath = path.join(__dirname, 'public', 'registry', `${domain}.json`);
+      
+      const attestationData = await fs.readFile(attestationPath, 'utf8');
+      const attestation = JSON.parse(attestationData);
+      
+      res.json(attestation);
+    }
   } catch (error) {
     if (error.code === 'ENOENT') {
       res.status(404).json({ 
@@ -213,12 +225,45 @@ app.get('/api/attestation/:domain', async (req, res) => {
         domain: domain
       });
     } else {
-      console.error('Error reading attestation:', error);
+      console.error('Error handling attestation:', error);
       res.status(500).json({ 
-        error: 'Failed to read attestation',
+        error: 'Failed to process attestation',
         message: error.message
       });
     }
+  }
+});
+
+// Manual attestation regeneration endpoint
+app.post('/api/attestation/:domain/regenerate', async (req, res) => {
+  const { domain } = req.params;
+  
+  try {
+    console.log(`🔄 Manual attestation regeneration for: ${domain}`);
+    const CXAttestationGenerator = require('./attest.js');
+    const generator = new CXAttestationGenerator();
+    
+    const attestation = await generator.generateAttestation(domain);
+    
+    if (attestation) {
+      res.json({
+        success: true,
+        message: 'Attestation regenerated successfully',
+        attestation: attestation
+      });
+    } else {
+      res.status(404).json({
+        success: false,
+        error: 'No valid CX records found for domain'
+      });
+    }
+  } catch (error) {
+    console.error('Error regenerating attestation:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to regenerate attestation',
+      message: error.message
+    });
   }
 });
 
