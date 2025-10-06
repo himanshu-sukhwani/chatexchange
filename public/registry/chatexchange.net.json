@@ -1,0 +1,15 @@
+{
+  "version": "CX1",
+  "domain": "chatexchange.net",
+  "verified": true,
+  "verified_at": "2025-10-06T20:59:40.708Z",
+  "entries": [
+    {
+      "app": "whatsapp",
+      "id": "+918595665505",
+      "intent": "sales",
+      "meta": null
+    }
+  ],
+  "signature": "30972d01652cd8bdff11ccbcf3bab6c7e0068fd7d09e3f506a689abc5f4a66df"
+}

@@ -12,8 +12,8 @@ const authService = require('./auth');
 const emailService = require('./email');
 
 const app = express();
-const PORT = process.env.PORT || 4000;
 const NODE_ENV = process.env.NODE_ENV || 'development';
+const PORT = process.env.PORT || (NODE_ENV === 'production' ? 80 : 4000);
 
 // Security middleware
 app.use(helmet({
@@ -61,6 +61,23 @@ const generalLimiter = rateLimit({
 
 // Trust proxy (important for deployment)
 app.set('trust proxy', 1);
+
+// Production logging
+if (NODE_ENV === 'production') {
+  const fs = require('fs');
+  const path = require('path');
+  
+  // Ensure logs directory exists
+  const logsDir = path.join(__dirname, 'logs');
+  if (!fs.existsSync(logsDir)) {
+    fs.mkdirSync(logsDir, { recursive: true });
+  }
+  
+  // Set up request logging
+  const morgan = require('morgan');
+  const accessLogStream = fs.createWriteStream(path.join(logsDir, 'access.log'), { flags: 'a' });
+  app.use(morgan('combined', { stream: accessLogStream }));
+}
 
 // Static file serving (excluding HTML files which are handled by routes)
 app.use(express.static(path.join(__dirname), {
@@ -1015,8 +1032,51 @@ setInterval(async () => {
   }
 }, 60 * 60 * 1000); // Run every hour
 
+// Error handling middleware (must be last)
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err);
+  
+  if (NODE_ENV === 'production') {
+    res.status(500).json({
+      error: 'Internal server error',
+      message: 'Something went wrong. Please try again later.'
+    });
+  } else {
+    res.status(500).json({
+      error: 'Internal server error',
+      message: err.message,
+      stack: err.stack
+    });
+  }
+});
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    error: 'Not found',
+    message: `Route ${req.method} ${req.path} not found`
+  });
+});
+
+// Graceful shutdown handling
+process.on('SIGTERM', () => {
+  console.log('SIGTERM received, shutting down gracefully');
+  server.close(() => {
+    console.log('Process terminated');
+    process.exit(0);
+  });
+});
+
+process.on('SIGINT', () => {
+  console.log('SIGINT received, shutting down gracefully');
+  server.close(() => {
+    console.log('Process terminated');
+    process.exit(0);
+  });
+});
+
 // Start server
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`
 🚀 ChatExchange Server Running!
 

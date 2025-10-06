@@ -1,0 +1,37 @@
+[Unit]
+Description=ChatExchange Node.js Application
+Documentation=https://chatexchange.net
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/chatexchange.net
+Environment=NODE_ENV=production
+Environment=PORT=4000
+ExecStart=/usr/bin/node server.js
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGINT
+TimeoutStopSec=5
+PrivateTmp=true
+Restart=always
+RestartSec=10
+
+# Security settings
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/chatexchange.net/data /var/www/chatexchange.net/logs /var/www/chatexchange.net/public/registry
+
+# Resource limits
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=chatexchange
+
+[Install]
+WantedBy=multi-user.target

@@ -2,7 +2,7 @@
   "version": "CX1",
   "domain": "edgecx.com",
   "verified": true,
-  "verified_at": "2025-10-06T20:53:40.834Z",
+  "verified_at": "2025-10-06T20:57:16.262Z",
   "entries": [
     {
       "app": "voice",
@@ -17,5 +17,5 @@
       "meta": null
     }
   ],
-  "signature": "dea92dd2d4e92d2e3eda0754938475480d32efcf86b86a63f96b2379b4ca849e"
+  "signature": "7831c1762e81adca803a5b63f025101e2fce8503fa38acfcc2b427bf4ea8eb76"
 }
