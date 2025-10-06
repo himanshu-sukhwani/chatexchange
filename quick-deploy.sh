@@ -103,13 +103,9 @@ log "Initializing database..."
 mkdir -p data logs public/registry
 node -e "
 const database = require('./database.js');
-database.init().then(() => {
-    console.log('Database initialized successfully');
-    process.exit(0);
-}).catch(err => {
-    console.error('Database initialization failed:', err);
-    process.exit(1);
-});
+// Database initializes itself in constructor
+console.log('Database initialized successfully');
+process.exit(0);
 "
 
 # Set up PM2

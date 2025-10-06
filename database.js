@@ -5,7 +5,12 @@ const crypto = require('crypto');
 
 class Database {
   constructor() {
-    this.db = new sqlite3.Database(path.join(__dirname, 'chatExchange.db'));
+    const dbPath = process.env.DATABASE_PATH || path.join(__dirname, 'data', 'chatexchange.db');
+    // Ensure directory exists
+    const dbDir = path.dirname(dbPath);
+    require('fs').mkdirSync(dbDir, { recursive: true });
+    
+    this.db = new sqlite3.Database(dbPath);
     this.initializeDatabase();
   }
 
