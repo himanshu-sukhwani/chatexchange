@@ -78,10 +78,10 @@ app.use(express.static(path.join(__dirname), {
   index: false // Disable automatic index file serving
 }));
 
-// Serve static assets but exclude HTML files
+// Serve static assets but exclude HTML files and API routes
 app.use((req, res, next) => {
-  if (req.path.endsWith('.html')) {
-    return next(); // Skip static serving for HTML files
+  if (req.path.endsWith('.html') || req.path.startsWith('/api/')) {
+    return next(); // Skip static serving for HTML files and API routes
   }
   express.static(path.join(__dirname))(req, res, next);
 });
@@ -262,6 +262,66 @@ app.post('/api/attestation/:domain/regenerate', async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Failed to regenerate attestation',
+      message: error.message
+    });
+  }
+});
+
+// Public Registry API - Main resolver endpoint
+app.get('/api/resolve', async (req, res) => {
+  const { domain } = req.query;
+  
+  // Validate domain parameter
+  if (!domain) {
+    return res.status(400).json({
+      error: 'Missing required parameter: domain',
+      example: '/api/resolve?domain=example.com'
+    });
+  }
+  
+  // Validate domain format
+  const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.([a-zA-Z]{2,}|[a-zA-Z]{2,}\.[a-zA-Z]{2,})$/;
+  if (!domainRegex.test(domain)) {
+    return res.status(400).json({
+      error: 'Invalid domain format',
+      domain: domain,
+      expected: 'Valid domain name (e.g., example.com)'
+    });
+  }
+
+  try {
+    console.log(`🌐 Public registry lookup for: ${domain}`);
+    
+    // Generate fresh attestation (this ensures we always have current data)
+    const CXAttestationGenerator = require('./attest.js');
+    const generator = new CXAttestationGenerator();
+    
+    const attestation = await generator.generateAttestation(domain);
+    
+    if (attestation) {
+      // Return the attested JSON directly
+      res.json(attestation);
+    } else {
+      // Return structured error response
+      res.status(404).json({
+        version: "CX1",
+        domain: domain,
+        verified: false,
+        entries: [],
+        error: "No CX records found",
+        message: "No valid ChatExchange records found for this domain"
+      });
+    }
+  } catch (error) {
+    console.error('Public registry lookup error:', error);
+    
+    // Return structured error response
+    res.status(500).json({
+      version: "CX1", 
+      domain: domain,
+      verified: false,
+      entries: [],
+      error: "DNS lookup failed",
       message: error.message
     });
   }
@@ -975,6 +1035,9 @@ app.listen(PORT, () => {
    • GET  /spec                - Technical specification
    • GET  /docs                - Documentation
    • GET  /verify              - Domain verification
+   
+🌍 Public Registry API:
+   • GET  /api/resolve         - Resolve CX records for any domain
    
 🔐 Authentication APIs:
    • POST /api/auth/register   - User registration
