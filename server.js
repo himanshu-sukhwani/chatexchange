@@ -96,6 +96,103 @@ app.get('/api/health', (req, res) => {
   });
 });
 
+// Domain verification endpoint (public - no auth required)
+app.get('/api/verify-domain/:domain', async (req, res) => {
+  const { domain } = req.params;
+  
+  // Validate domain format
+  const domainRegex = /^[a-zA-Z0-9][a-zA-Z0-9-]{0,61}[a-zA-Z0-9]?\.([a-zA-Z]{2,}|[a-zA-Z]{2,}\.[a-zA-Z]{2,})$/;
+  if (!domainRegex.test(domain)) {
+    return res.status(400).json({ 
+      error: 'Invalid domain format',
+      domain: domain
+    });
+  }
+
+  try {
+    // CRITICAL: Use _cx.<domain> for DNS lookup, not just <domain>
+    const dns = require('dns').promises;
+    const cxDomain = `_cx.${domain}`;
+    
+    console.log(`🔍 Checking DNS records for: ${cxDomain}`);
+    
+    const records = await dns.resolveTxt(cxDomain);
+    
+    // Parse CX records
+    const cxEntries = [];
+    const dnsRecords = [];
+    
+    records.forEach(recordArray => {
+      const record = recordArray.join(''); // DNS TXT records can be split across multiple strings
+      dnsRecords.push(`${cxDomain}. IN TXT "${record}"`);
+      
+      // Parse CX record format: v=CX1; app=whatsapp; id=+14155550101; intent=support
+      if (record.includes('v=CX1')) {
+        const parts = record.split(';').map(p => p.trim());
+        const entry = {};
+        
+        parts.forEach(part => {
+          const [key, value] = part.split('=').map(s => s.trim());
+          if (key && value) {
+            entry[key] = value;
+          }
+        });
+        
+        if (entry.v === 'CX1' && entry.app && entry.id && entry.intent) {
+          cxEntries.push({
+            app: entry.app,
+            id: entry.id,
+            intent: entry.intent,
+            meta: entry.meta ? parseMeta(entry.meta) : null
+          });
+        }
+      }
+    });
+    
+    res.json({
+      domain: domain,
+      verified: cxEntries.length > 0,
+      entries: cxEntries,
+      dnsRecords: dnsRecords,
+      dnsLookup: cxDomain,
+      lastChecked: new Date().toISOString()
+    });
+    
+  } catch (error) {
+    if (error.code === 'ENOTFOUND' || error.code === 'NXDOMAIN') {
+      // No records found
+      res.json({
+        domain: domain,
+        verified: false,
+        entries: [],
+        dnsRecords: [],
+        dnsLookup: `_cx.${domain}`,
+        lastChecked: new Date().toISOString()
+      });
+    } else {
+      console.error('DNS lookup error:', error);
+      res.status(500).json({ 
+        error: 'DNS lookup failed',
+        message: error.message
+      });
+    }
+  }
+});
+
+// Helper function to parse meta values
+function parseMeta(metaString) {
+  const meta = {};
+  if (metaString) {
+    metaString.split(',').forEach(pair => {
+      const [key, value] = pair.split(':').map(s => s.trim());
+      if (key && value) {
+        meta[key] = value;
+      }
+    });
+  }
+  return meta;
+}
+
 // Domain verification API endpoint (placeholder)
 app.post('/api/verify', (req, res) => {
   const { domain, method, token } = req.body;

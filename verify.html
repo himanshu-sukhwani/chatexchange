@@ -208,10 +208,18 @@
         this.hideError();
 
         try {
-          // Simulate API call (replace with actual resolver API)
-          const result = await this.simulateDomainCheck(domain);
+          // Use real API endpoint with correct DNS lookup pattern
+          const response = await fetch(`/api/verify-domain/${encodeURIComponent(domain)}`);
+          
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `HTTP ${response.status}`);
+          }
+          
+          const result = await response.json();
           this.showResults(result);
         } catch (error) {
+          console.error('Domain check error:', error);
           this.showError(`Failed to check domain: ${error.message}`);
         } finally {
           this.setLoadingState(false);
@@ -266,7 +274,32 @@
             dnsRecords: [
               '_cx.example.com. IN TXT "v=CX1; app=whatsapp; id=+14155550101; intent=support"',
               '_cx.example.com. IN TXT "v=CX1; app=rcs; id=rcs:example_support; intent=sales; meta=hours:9-17"'
-            ]
+            ],
+            dnsLookup: '_cx.example.com'
+          },
+          'edgecx.com': {
+            domain: 'edgecx.com',
+            verified: true,
+            entries: [
+              {
+                app: 'whatsapp',
+                id: '+918595665505',
+                intent: 'sales',
+                meta: { locale: 'en-IN' }
+              },
+              {
+                app: 'telegram',
+                id: '@edgecx_support',
+                intent: 'support',
+                meta: { hours: '9-18' }
+              }
+            ],
+            lastChecked: new Date().toISOString(),
+            dnsRecords: [
+              '_cx.edgecx.com. IN TXT "v=CX1; app=whatsapp; id=+918595665505; intent=sales"',
+              '_cx.edgecx.com. IN TXT "v=CX1; app=telegram; id=@edgecx_support; intent=support"'
+            ],
+            dnsLookup: '_cx.edgecx.com'
           }
         };
 
@@ -279,7 +312,8 @@
             verified: false,
             entries: [],
             lastChecked: new Date().toISOString(),
-            dnsRecords: []
+            dnsRecords: [],
+            dnsLookup: `_cx.${domain}`
           };
         }
       }
@@ -306,6 +340,7 @@
           content += `
             <div class="results-summary">
               <h3>📋 Found ${result.entries.length} CX Entries</h3>
+              <p><strong>DNS Lookup:</strong> <code>${result.dnsLookup}</code></p>
               <p>Last checked: ${new Date(result.lastChecked).toLocaleString()}</p>
             </div>
           `;
@@ -344,6 +379,7 @@
             <div class="no-entries">
               <h3>📭 No CX Entries Found</h3>
               <p>No ChatExchange entries were found for <strong>${result.domain}</strong>.</p>
+              <p><strong>DNS Lookup attempted:</strong> <code>${result.dnsLookup}</code></p>
               <p>Use the generator below to create CX records for this domain.</p>
             </div>
           `;
