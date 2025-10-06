@@ -193,6 +193,35 @@ function parseMeta(metaString) {
   return meta;
 }
 
+// Attestation endpoint
+app.get('/api/attestation/:domain', async (req, res) => {
+  const { domain } = req.params;
+  
+  try {
+    const fs = require('fs').promises;
+    const path = require('path');
+    const attestationPath = path.join(__dirname, 'public', 'registry', `${domain}.json`);
+    
+    const attestationData = await fs.readFile(attestationPath, 'utf8');
+    const attestation = JSON.parse(attestationData);
+    
+    res.json(attestation);
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      res.status(404).json({ 
+        error: 'Attestation not found',
+        domain: domain
+      });
+    } else {
+      console.error('Error reading attestation:', error);
+      res.status(500).json({ 
+        error: 'Failed to read attestation',
+        message: error.message
+      });
+    }
+  }
+});
+
 // Domain verification API endpoint (placeholder)
 app.post('/api/verify', (req, res) => {
   const { domain, method, token } = req.body;

@@ -90,6 +90,15 @@
           <p id="error-message"></p>
         </div>
       </div>
+
+      <!-- Attestation Button (shown when domain is verified) -->
+      <div id="attestation-section" class="attestation-section" style="display: none;">
+        <div class="attestation-actions">
+          <button class="btn btn-secondary" id="view-attestation-btn">
+            🔐 View Attestation
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- CX Entry Generator Section -->
@@ -147,6 +156,25 @@
     </section>
     </div>
   </main>
+
+  <!-- Attestation Modal -->
+  <div id="attestation-modal" class="attestation-modal" style="display: none;">
+    <div class="attestation-modal-overlay" id="attestation-modal-overlay"></div>
+    <div class="attestation-modal-content">
+      <div class="attestation-modal-header">
+        <h2>🔐 Domain Attestation</h2>
+        <button class="attestation-modal-close" id="attestation-modal-close">&times;</button>
+      </div>
+      <div class="attestation-modal-body">
+        <div id="attestation-loading" class="attestation-loading" style="display: none;">
+          <p>Loading attestation...</p>
+        </div>
+        <div id="attestation-content" class="attestation-content">
+          <!-- Attestation JSON will be displayed here -->
+        </div>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="footer-content">
@@ -387,6 +415,16 @@
 
         resultsContent.innerHTML = content;
         resultsSection.style.display = 'block';
+
+        // Show attestation button if domain is verified
+        const attestationSection = document.getElementById('attestation-section');
+        if (result.verified) {
+          attestationSection.style.display = 'block';
+          // Store domain for attestation lookup
+          attestationSection.dataset.domain = result.domain;
+        } else {
+          attestationSection.style.display = 'none';
+        }
       }
 
       generateDeepLink(app, id) {
@@ -665,10 +703,107 @@
       }
     }
 
+    // Attestation Modal Functionality
+    class AttestationModal {
+      constructor() {
+        this.init();
+      }
+
+      init() {
+        const viewBtn = document.getElementById('view-attestation-btn');
+        const modal = document.getElementById('attestation-modal');
+        const closeBtn = document.getElementById('attestation-modal-close');
+        const overlay = document.getElementById('attestation-modal-overlay');
+
+        viewBtn.addEventListener('click', () => this.showModal());
+        closeBtn.addEventListener('click', () => this.hideModal());
+        overlay.addEventListener('click', () => this.hideModal());
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && modal.style.display !== 'none') {
+            this.hideModal();
+          }
+        });
+      }
+
+      async showModal() {
+        const modal = document.getElementById('attestation-modal');
+        const loading = document.getElementById('attestation-loading');
+        const content = document.getElementById('attestation-content');
+        const attestationSection = document.getElementById('attestation-section');
+        const domain = attestationSection.dataset.domain;
+
+        modal.style.display = 'block';
+        loading.style.display = 'block';
+        content.style.display = 'none';
+
+        try {
+          const response = await fetch(`/api/attestation/${encodeURIComponent(domain)}`);
+          
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+          }
+
+          const attestation = await response.json();
+          
+          // Display the attestation JSON
+          content.innerHTML = `
+            <div class="attestation-info">
+              <h3>📋 Attestation Details</h3>
+              <div class="attestation-meta">
+                <p><strong>Domain:</strong> ${attestation.domain}</p>
+                <p><strong>Version:</strong> ${attestation.version}</p>
+                <p><strong>Verified:</strong> ${attestation.verified ? '✅ Yes' : '❌ No'}</p>
+                <p><strong>Verified At:</strong> ${new Date(attestation.verified_at).toLocaleString()}</p>
+                <p><strong>Signature:</strong> <code>${attestation.signature}</code></p>
+              </div>
+            </div>
+            <div class="attestation-entries">
+              <h3>📝 CX Entries (${attestation.entries.length})</h3>
+              ${attestation.entries.map(entry => `
+                <div class="attestation-entry">
+                  <p><strong>App:</strong> ${entry.app}</p>
+                  <p><strong>ID:</strong> <code>${entry.id}</code></p>
+                  <p><strong>Intent:</strong> ${entry.intent}</p>
+                  ${entry.meta ? `<p><strong>Meta:</strong> ${JSON.stringify(entry.meta)}</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+            <div class="attestation-json">
+              <h3>🔍 Raw JSON</h3>
+              <pre><code>${JSON.stringify(attestation, null, 2)}</code></pre>
+            </div>
+          `;
+
+          loading.style.display = 'none';
+          content.style.display = 'block';
+
+        } catch (error) {
+          console.error('Error loading attestation:', error);
+          content.innerHTML = `
+            <div class="attestation-error">
+              <h3>❌ Error Loading Attestation</h3>
+              <p>${error.message}</p>
+              <p>Make sure the domain has been verified and an attestation file exists.</p>
+            </div>
+          `;
+          loading.style.display = 'none';
+          content.style.display = 'block';
+        }
+      }
+
+      hideModal() {
+        const modal = document.getElementById('attestation-modal');
+        modal.style.display = 'none';
+      }
+    }
+
     // Initialize when DOM is loaded
     document.addEventListener('DOMContentLoaded', function() {
       new DomainChecker();
       new RecordGenerator();
+      new AttestationModal();
     });
     
     // Mobile Navigation Toggle

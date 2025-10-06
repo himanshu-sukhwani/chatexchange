@@ -1,0 +1,15 @@
+{
+  "version": "CX1",
+  "domain": "edgecx.com",
+  "verified": true,
+  "verified_at": "2025-10-06T20:42:49.585Z",
+  "entries": [
+    {
+      "app": "whatsapp",
+      "id": "+918595665505",
+      "intent": "sales",
+      "meta": null
+    }
+  ],
+  "signature": "d397d791949d49790855bbca2423584ad6279d9232136f3c2a5f72b0ac8e52b3"
+}
