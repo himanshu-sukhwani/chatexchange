@@ -95,7 +95,11 @@ if [ ! -f ".env" ]; then
     sed -i 's/PORT=4000/PORT=4000/' .env
     
     success "Environment configured with secure secrets"
-    warning "Please update .env with your SendGrid API key and other production values"
+    warning "⚠️  IMPORTANT: Update SENDGRID_API_KEY in .env with your actual API key!"
+    warning "⚠️  The email verification will not work without a valid SendGrid API key!"
+else
+    log "Using existing .env file"
+    warning "⚠️  Please verify SENDGRID_API_KEY is set correctly in .env"
 fi
 
 # Initialize database

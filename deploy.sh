@@ -87,9 +87,13 @@ if [ ! -f ".env" ]; then
     if [ -f "env.example" ]; then
         cp env.example .env
         warning "Created .env from example. Please update with your actual values!"
+        warning "IMPORTANT: Update SENDGRID_API_KEY in .env with your actual API key!"
     else
         error "No .env file found and no env.example available"
     fi
+else
+    log "Using existing .env file"
+    warning "Please verify SENDGRID_API_KEY is set correctly in .env"
 fi
 
 # Update environment-specific settings
