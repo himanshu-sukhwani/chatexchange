@@ -179,9 +179,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🔗 Links
 
 - **Website**: [chatexchange.net](https://chatexchange.net)
-- **Documentation**: [docs.chatexchange.net](https://docs.chatexchange.net)
-- **Specification**: [spec.chatexchange.net](https://spec.chatexchange.net)
-- **Community**: [discuss@chatexchange.net](mailto:discuss@chatexchange.net)
+- **Documentation**: [chatexchange.net/docs](https://chatexchange.net/docs)
+- **Charter**: [chatexchange.net/rfc](https://chatexchange.net/rfc)
+- **Specification**: [chatexchange.net/spec](https://chatexchange.net/spec)
+- **Community**: [himanshu@edgecx.com](mailto:himanshu@edgecx.com)
 
 ## 🙏 Acknowledgments
 

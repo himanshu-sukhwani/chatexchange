@@ -191,7 +191,7 @@ Change Log
 Version	Date	Notes
 0.1	2025-10-06	Initial draft for public review.
 
-Feedback: himanshu@edgecx.com
+Feedback: [himanshu@edgecx.com](mailto:himanshu@edgecx.com)
 
 
 ---

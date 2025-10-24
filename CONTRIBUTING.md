@@ -237,7 +237,7 @@ npm run test:coverage
 
 ### Reporting Security Issues
 
-For security vulnerabilities, please email [security@chatexchange.net](mailto:security@chatexchange.net) instead of creating a public issue.
+For security vulnerabilities, please email [himanshu@edgecx.com](mailto:himanshu@edgecx.com) instead of creating a public issue.
 
 ## Release Process
 
@@ -262,7 +262,7 @@ We use **Semantic Versioning** (SemVer):
 
 - **GitHub Issues** - Bug reports and feature requests
 - **Discussions** - General questions and ideas
-- **Email** - [discuss@chatexchange.net](mailto:discuss@chatexchange.net)
+- **Email** - [himanshu@edgecx.com](mailto:himanshu@edgecx.com)
 
 ### Contributing to Documentation
 

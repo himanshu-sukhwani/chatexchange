@@ -10,7 +10,7 @@ contact: discuss@chatexchange.net
 # 🧾 Chat Exchange Charter (Draft)
 
 **Version:** 0.1 • **Status:** Draft for Public Review • **Date:** 2025-10-06  
-**Editors:** Chat Exchange Working Group  **Contact:** [discuss@chatexchange.net](mailto:discuss@chatexchange.net)
+**Editors:** Chat Exchange Working Group  **Contact:** [himanshu@edgecx.com](mailto:himanshu@edgecx.com)
 
 ---
 
@@ -115,7 +115,7 @@ Community contributions are welcome through:
 
 GitHub issues and pull requests
 
-Mailing list: discuss@chatexchange.net
+Email: himanshu@edgecx.com
 
 Working-group calls (quarterly)
 
